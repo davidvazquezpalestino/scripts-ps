@@ -31,82 +31,82 @@ $slnxContent | Set-Content "$ProjectName.slnx"
 # CREATE PROJECTS (Clean Architecture — tío Bob)
 # =========================
 # Cada proyecto vive dentro de su propia subcarpeta para que bin/obj queden aislados
-# y la carpeta-capa (UseCases, Adapters, Frameworks, etc.) pueda alojar proyectos hermanos.
+# y la carpeta-capa (Application, Infrastructure, Api, etc.) pueda alojar proyectos hermanos.
 
-# Entities (capa central: reglas de negocio de empresa)
-dotnet new classlib -n "$ProjectName.Entities" -o "src/Entities"
+# Domain (capa central: reglas de negocio de empresa)
+dotnet new classlib -n "$ProjectName.Entities" -o "src/Domain"
 
-# UseCases (reglas de aplicación)
-dotnet new classlib -n "$ProjectName.UseCases" -o "src/UseCases"
+# Application (reglas de aplicación)
+dotnet new classlib -n "$ProjectName.UseCases" -o "src/Application"
 
-# Adapters (implementaciones de puertos: gateways, presenters)
-dotnet new classlib -n "$ProjectName.Adapters" -o "src/Adapters"
+# Infrastructure (implementaciones de puertos: gateways, presenters)
+dotnet new classlib -n "$ProjectName.Adapters" -o "src/Infrastructure"
 
-# IoC (composición raíz, capa Frameworks & Drivers)
-dotnet new classlib -n "$ProjectName.IoC" -o "src/Frameworks/IoC"
+# IoC (composición raíz, capa Api)
+dotnet new classlib -n "$ProjectName.IoC" -o "src/Api/IoC"
 
-# Console (UI, capa Frameworks & Drivers)
-dotnet new console -n "$ProjectName.Console" -o "src/Frameworks/Console"
+# Console (UI, capa Api)
+dotnet new console -n "$ProjectName.Console" -o "src/Api/Console"
 
 # =========================
 # ADD TO SOLUTION
 # =========================
-dotnet sln add src/Entities
-dotnet sln add src/UseCases
-dotnet sln add src/Adapters
-dotnet sln add src/Frameworks/IoC
-dotnet sln add src/Frameworks/Console
+dotnet sln add src/Domain
+dotnet sln add src/Application
+dotnet sln add src/Infrastructure
+dotnet sln add src/Api/IoC
+dotnet sln add src/Api/Console
 
 # =========================
 # PROJECT REFERENCES
 # =========================
-# UseCases depend on Entities
-dotnet add src/UseCases reference src/Entities
+# Application depend on Domain
+dotnet add src/Application reference src/Domain
 
-# Adapters depend on UseCases and Entities (implement ports)
-dotnet add src/Adapters reference src/UseCases
-dotnet add src/Adapters reference src/Entities
+# Infrastructure depend on Application and Domain (implement ports)
+dotnet add src/Infrastructure reference src/Application
+dotnet add src/Infrastructure reference src/Domain
 
 # IoC composes all layers
-dotnet add src/Frameworks/IoC reference src/UseCases
-dotnet add src/Frameworks/IoC reference src/Adapters
-dotnet add src/Frameworks/IoC reference src/Entities
+dotnet add src/Api/IoC reference src/Application
+dotnet add src/Api/IoC reference src/Infrastructure
+dotnet add src/Api/IoC reference src/Domain
 
 # Console depends only on IoC
-dotnet add src/Frameworks/Console reference src/Frameworks/IoC
+dotnet add src/Api/Console reference src/Api/IoC
 
 # =========================
 # ADD PACKAGES
 # =========================
-# UseCases
-dotnet add src/UseCases package Microsoft.Extensions.DependencyInjection.Abstractions
-dotnet add src/UseCases package Microsoft.Extensions.Options
-dotnet add src/UseCases package DependencyInjection.ReflectionExtensions
+# Application
+dotnet add src/Application package Microsoft.Extensions.DependencyInjection.Abstractions
+dotnet add src/Application package Microsoft.Extensions.Options
+dotnet add src/Application package DependencyInjection.ReflectionExtensions
 
-# Adapters
-dotnet add src/Adapters package Microsoft.Extensions.DependencyInjection.Abstractions
-dotnet add src/Adapters package DependencyInjection.ReflectionExtensions
+# Infrastructure
+dotnet add src/Infrastructure package Microsoft.Extensions.DependencyInjection.Abstractions
+dotnet add src/Infrastructure package DependencyInjection.ReflectionExtensions
 
 # IoC
-dotnet add src/Frameworks/IoC package Microsoft.Extensions.Hosting
-dotnet add src/Frameworks/IoC package Microsoft.Extensions.Configuration
-dotnet add src/Frameworks/IoC package Microsoft.Extensions.Configuration.Json
-dotnet add src/Frameworks/IoC package Microsoft.Extensions.Configuration.EnvironmentVariables
-dotnet add src/Frameworks/IoC package Microsoft.Extensions.Configuration.Binder
-dotnet add src/Frameworks/IoC package Microsoft.Extensions.DependencyInjection
-dotnet add src/Frameworks/IoC package Microsoft.Extensions.Options.ConfigurationExtensions
-dotnet add src/Frameworks/IoC package DependencyInjection.ReflectionExtensions
+dotnet add src/Api/IoC package Microsoft.Extensions.Hosting
+dotnet add src/Api/IoC package Microsoft.Extensions.Configuration
+dotnet add src/Api/IoC package Microsoft.Extensions.Configuration.Json
+dotnet add src/Api/IoC package Microsoft.Extensions.Configuration.EnvironmentVariables
+dotnet add src/Api/IoC package Microsoft.Extensions.Configuration.Binder
+dotnet add src/Api/IoC package Microsoft.Extensions.DependencyInjection
+dotnet add src/Api/IoC package Microsoft.Extensions.Options.ConfigurationExtensions
+dotnet add src/Api/IoC package DependencyInjection.ReflectionExtensions
 
 # Console
-dotnet add src/Frameworks/Console package Microsoft.Extensions.Hosting
+dotnet add src/Api/Console package Microsoft.Extensions.Hosting
 
 # =========================
 # REMOVE DEFAULT CLASS1.cs
 # =========================
-Remove-Item "src/Entities/Class1.cs" -Force -ErrorAction SilentlyContinue
-Remove-Item "src/UseCases/Class1.cs" -Force -ErrorAction SilentlyContinue
-Remove-Item "src/Adapters/Class1.cs" -Force -ErrorAction SilentlyContinue
-Remove-Item "src/Frameworks/IoC/Class1.cs" -Force -ErrorAction SilentlyContinue
+Remove-Item "src/Domain/Class1.cs" -Force -ErrorAction SilentlyContinue
+Remove-Item "src/Application/Class1.cs" -Force -ErrorAction SilentlyContinue
+Remove-Item "src/Infrastructure/Class1.cs" -Force -ErrorAction SilentlyContinue
+Remove-Item "src/Api/IoC/Class1.cs" -Force -ErrorAction SilentlyContinue
 
 
 # Remove <Nullable>enable</Nullable> from every generated .csproj
@@ -121,7 +121,7 @@ Get-ChildItem -Path 'src' -Recurse -Filter *.csproj | ForEach-Object {
 # =========================
 
 # appsettings.json
-Out-File -FilePath "src/Frameworks/Console/appsettings.json" -InputObject @'
+Out-File -FilePath "src/Api/Console/appsettings.json" -InputObject @'
 {
     "Logging": {
         "LogLevel": {
@@ -133,7 +133,7 @@ Out-File -FilePath "src/Frameworks/Console/appsettings.json" -InputObject @'
 '@
 
 # appsettings.Development.json
-Out-File -FilePath "src/Frameworks/Console/appsettings.Development.json" -InputObject @'
+Out-File -FilePath "src/Api/Console/appsettings.Development.json" -InputObject @'
 {
     "Logging": {
         "LogLevel": {
@@ -144,7 +144,7 @@ Out-File -FilePath "src/Frameworks/Console/appsettings.Development.json" -InputO
 '@
 
 # Configure csproj to copy appsettings on build
-$csprojPath = "src/Frameworks/Console/$ProjectName.Console.csproj"
+$csprojPath = "src/Api/Console/$ProjectName.Console.csproj"
 [xml]$csprojXml = Get-Content $csprojPath
 $itemGroup = $csprojXml.CreateElement("ItemGroup")
 foreach ($file in @("appsettings.json", "appsettings.Development.json")) {
@@ -158,13 +158,13 @@ foreach ($file in @("appsettings.json", "appsettings.Development.json")) {
 $csprojXml.Project.AppendChild($itemGroup) | Out-Null
 $csprojXml.Save((Resolve-Path $csprojPath))
 
-# UseCases GlobalUsings
+# Application GlobalUsings
 @"
 global using DevKit.Injection.Extensions;
 global using Microsoft.Extensions.DependencyInjection;
-"@ | Set-Content "src/UseCases/GlobalUsings.cs"
+"@ | Set-Content "src/Application/GlobalUsings.cs"
 
-# Adapters DependencyContainer
+# Infrastructure DependencyContainer
 @"
 namespace $ProjectName.Adapters
 {
@@ -177,15 +177,15 @@ namespace $ProjectName.Adapters
         }
     }
 }
-"@ | Set-Content "src/Adapters/DependencyContainer.cs"
+"@ | Set-Content "src/Infrastructure/DependencyContainer.cs"
 
-# Adapters GlobalUsings
+# Infrastructure GlobalUsings
 @"
 global using DevKit.Injection.Extensions;
 global using Microsoft.Extensions.DependencyInjection;
-"@ | Set-Content "src/Adapters/GlobalUsings.cs"
+"@ | Set-Content "src/Infrastructure/GlobalUsings.cs"
 
-# UseCases DependencyContainer
+# Application DependencyContainer
 @"
 namespace $ProjectName.UseCases
 {
@@ -198,7 +198,7 @@ namespace $ProjectName.UseCases
         }
     }
 }
-"@ | Set-Content "src/UseCases/DependencyContainer.cs"
+"@ | Set-Content "src/Application/DependencyContainer.cs"
 
 # IoC DependencyContainer
 @"
@@ -214,7 +214,7 @@ namespace $ProjectName.IoC
         }
     }
 }
-"@ | Set-Content "src/Frameworks/IoC/DependencyContainer.cs"
+"@ | Set-Content "src/Api/IoC/DependencyContainer.cs"
 
 # IoC GlobalUsings
 @"
@@ -223,7 +223,7 @@ global using Microsoft.Extensions.Configuration;
 global using Microsoft.Extensions.DependencyInjection;
 global using $ProjectName.Adapters;
 global using $ProjectName.UseCases;
-"@ | Set-Content "src/Frameworks/IoC/GlobalUsings.cs"
+"@ | Set-Content "src/Api/IoC/GlobalUsings.cs"
 
 # Console Program.cs (Generic Host + DI + appsettings + Clean Architecture)
 @"
@@ -241,7 +241,7 @@ IHostBuilder builder = Host.CreateDefaultBuilder(args)
     });
 
 using IHost host = builder.Build();
-"@ | Set-Content "src/Frameworks/Console/Program.cs"
+"@ | Set-Content "src/Api/Console/Program.cs"
 
 # Console GlobalUsings
 @"
@@ -249,7 +249,7 @@ global using Microsoft.Extensions.Configuration;
 global using Microsoft.Extensions.DependencyInjection;
 global using Microsoft.Extensions.Hosting;
 global using $ProjectName.IoC;
-"@ | Set-Content "src/Frameworks/Console/GlobalUsings.cs"
+"@ | Set-Content "src/Api/Console/GlobalUsings.cs"
 
 # Git ignore
 dotnet new gitignore
@@ -325,11 +325,11 @@ Este proyecto combina:
 
 ```text
 src/
-├── Entities/                  # Reglas de negocio de empresa (capa central, puertos)
-├── UseCases/                  # Reglas de aplicación (casos de uso)
-├── Adapters/                  # Implementaciones de puertos (gateways, presenters)
-├── Frameworks/IoC/            # Composición raíz (inyección de dependencias)
-└── Frameworks/Console/        # Aplicación de consola (UI)
+├── Domain/                     # Reglas de negocio de empresa (capa central, puertos)
+├── Application/                # Reglas de aplicación (casos de uso)
+├── Infrastructure/             # Implementaciones de puertos (gateways, presenters)
+├── Api/IoC/                    # Composición raíz (inyección de dependencias)
+└── Api/Console/                # Aplicación de consola (UI)
 ```
 
 ## Configuración
@@ -341,12 +341,12 @@ Edita los archivos `appsettings.json` para configurar:
 ## Ejecutar
 
 ```bash
-dotnet run --project src/Frameworks/Console
+dotnet run --project src/Api/Console
 ```
 
 O con argumentos:
 ```bash
-dotnet run --project src/Frameworks/Console -- "TuNombre"
+dotnet run --project src/Api/Console -- "TuNombre"
 ```
 
 ## Build
