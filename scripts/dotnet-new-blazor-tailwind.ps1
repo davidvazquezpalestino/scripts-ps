@@ -215,15 +215,13 @@ New-Item -ItemType Directory -Path "src/Infrastructure/WebApi/Handlers" -Force |
 New-Item -ItemType Directory -Path "src/Infrastructure/ViewModels/Options" -Force | Out-Null
 
 Write-Host "Adding projects to solution..." -ForegroundColor Yellow
-dotnet sln add src/Web/Client
-dotnet sln add src/Domain
-dotnet sln add src/Infrastructure/ViewModels
-dotnet sln add src/Application/Abstractions
-dotnet sln add src/Infrastructure/WebApi
-dotnet sln add src/Web/IoC
-dotnet sln add src/Application/Validators
-dotnet sln add src/Web/Views
-dotnet sln add tests/UnitTests
+Get-ChildItem -Path "src", "tests" -Recurse -Filter *.csproj | ForEach-Object {
+    Write-Host "  Adding $($_.FullName)..." -ForegroundColor Gray
+    dotnet sln add $_.FullName
+    if ($LASTEXITCODE -ne 0) {
+        Write-Warning "Failed to add $($_.FullName) to solution"
+    }
+}
 
 Write-Host "Adding project references..." -ForegroundColor Yellow
 dotnet add src/Infrastructure/ViewModels reference src/Domain
