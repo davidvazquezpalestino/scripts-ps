@@ -246,14 +246,9 @@ dotnet add tests/UnitTests reference src/Infrastructure/ViewModels
 dotnet add tests/UnitTests reference src/Application/Validators
 
 Write-Host "Adding NuGet packages..." -ForegroundColor Yellow
-dotnet add src/Infrastructure/ViewModels package DependencyInjection.ReflectionExtensions
 dotnet add src/Infrastructure/ViewModels package FluentValidation
-dotnet add src/Application/Abstractions package Microsoft.Extensions.DependencyInjection.Abstractions
-dotnet add src/Application/Abstractions package DependencyInjection.ReflectionExtensions
-dotnet add src/Application/Validators package DependencyInjection.ReflectionExtensions
+
 dotnet add src/Application/Validators package FluentValidation
-dotnet add src/Infrastructure/WebApi package DependencyInjection.ReflectionExtensions
-dotnet add src/Web/IoC package DependencyInjection.ReflectionExtensions
 dotnet add src/Web/IoC package FluentValidation
 dotnet add src/Web/IoC package Microsoft.Extensions.Configuration.Abstractions
 dotnet add src/Web/IoC package Microsoft.Extensions.Http
@@ -3557,18 +3552,12 @@ New-Item -ItemType Directory -Path "documentation" -Force | Out-Null
 
 # Guía de arquitectura — Blazor WebAssembly
 
-Esta plantilla combina dos ideas: **Clean Architecture** (Robert C. Martin,
-"Uncle Bob") y **Vertical Slice Architecture** (Jimmy Bogard).
+Esta plantilla sigue **Clean Architecture** (Robert C. Martin,
+"Uncle Bob").
 
 - **Clean Architecture** organiza el código en capas concéntricas para que
   el dominio y la lógica de aplicación no dependan de frameworks, UI,
   HTTP o base de datos.
-- **Vertical Slice Architecture** organiza el código por **features**
-  (casos de uso) en lugar de por tipo de archivo. Cada feature agrupa
-  todo lo necesario: modelos, reglas, validaciones, servicios, UI y tests.
-
-> **Regla mnemotécnica:** primero capas (Clean), después rebanadas
-> verticales (Vertical Slice).
 
 ---
 
@@ -3581,12 +3570,11 @@ Sin una guía, los proyectos Blazor suelen terminar con:
 - Carpetas enormes de `Services`, `Models`, `Pages`, etc., desconectadas.
 - Cambios pequeños que tocan muchos archivos en muchas carpetas.
 
-La combinación de Clean + Vertical Slice evita eso:
+Clean Architecture evita eso:
 
-- Cada feature es un **corte vertical** que contiene todo lo suyo.
-- Dentro de cada feature, las dependencias apuntan hacia el dominio
-  (Clean Architecture).
-- Puedes añadir, modificar o borrar una feature sin tocar las demás.
+- Cada capa mantiene su responsabilidad sin filtrar detalles técnicos.
+- Las dependencias apuntan hacia el dominio.
+- Puedes añadir, modificar o borrar un caso de uso sin tocar los demás.
 
 ---
 
@@ -3766,86 +3754,6 @@ La plantilla usa el proveedor de estado de autenticación nativo de Blazor:
 
 ---
 
-## 4. Organización por features (Vertical Slice)
-
-Además de las capas, el código se organiza por **features**. Cada feature
-es un caso de uso completo que agrupa todos sus archivos.
-
-No hay una carpeta `Features` a nivel raíz. En su lugar, cada feature usa
-subcarpetas con el mismo nombre dentro de cada capa.
-
-### Ejemplo: Login
-
-```
-src
-├── Domain
-│   ├── ValueObjects/Auth/
-│   │   └── UserSessionInfo.cs
-│   └── Interfaces/Auth/
-│       ├── IAuthGateway.cs
-│       └── IJwtTokenGateway.cs
-├── Application
-│   └── Validators/Auth/
-│       └── LoginValidator.cs
-├── Infrastructure
-│   ├── ViewModels/Auth/
-│   │   ├── LoginRequest.cs
-│   │   ├── LoginViewModel.cs
-│   │   └── ILoginViewModel.cs
-│   └── WebApi/Auth/
-│       ├── AuthGateway.cs
-│       └── JwtTokenGateway.cs
-└── Web
-    └── Views/
-        ├── Pages/
-        │   ├── Login.razor
-        │   ├── Login.razor.cs
-        │   ├── Register.razor
-        │   └── Register.razor.cs
-        └── Shared/Auth/
-            ├── JwtAuthenticationStateProvider.cs
-            └── RedirectToLogin.razor
-
-tests/UnitTests/Auth
-├── LoginViewModelTests.cs
-└── LoginValidatorTests.cs
-```
-
-### Ejemplo: CreateOrder (feature típica de negocio)
-
-```
-FEATURE: CreateOrder
-────────────────────
-
-src
-├── Domain
-│   ├── Entities/Orders/
-│   │   └── Order.cs
-│   └── Interfaces/Orders/
-│       └── IOrderGateway.cs
-├── Application
-│   └── Validators/Orders/
-│       └── CreateOrderValidator.cs
-├── Infrastructure
-│   ├── ViewModels/Orders/
-│   │   ├── CreateOrderRequest.cs
-│   │   ├── CreateOrderViewModel.cs
-│   │   └── ICreateOrderViewModel.cs
-│   └── WebApi/Orders/
-│       └── OrderGateway.cs
-└── Web
-    └── Views/Pages/Orders/
-        └── CreateOrder.razor
-
-tests/UnitTests/Orders/CreateOrder
-├── CreateOrderViewModelTests.cs
-└── CreateOrderValidatorTests.cs
-```
-
-**Regla de oro:** si necesitas buscar por toda la solución para encontrar
-los archivos de una feature, la organización está mal.
-
----
 
 ## 5. Estructura de carpetas de esta plantilla
 
@@ -3945,43 +3853,6 @@ Reglas prácticas:
 
 ---
 
-## 7. ¿Cómo añadir una nueva feature?
-
-Sigue estos pasos para mantener el orden de capas y Vertical Slice:
-
-1. **Entities:** define entidades, value objects e interfaces de puertos.
-   - `Entities/Interfaces/{Feature}/I{Feature}Gateway.cs`
-   - `Entities/Entities/{Feature}/{Entity}.cs`
-
-2. **Adapters (ViewModels):** crea el ViewModel y el Validator.
-   - Hereda de `Adapters/ViewModels/Base/ViewModelBase.cs` si necesitas
-     `INotifyPropertyChanged`, manejo de errores o paginación.
-   - `Adapters/ViewModels/{Feature}/{Action}ViewModel.cs`
-   - `Adapters/ViewModels/{Feature}/{Action}Request.cs`
-   - `UseCases/Validators/{Feature}/{Action}Validator.cs`
-
-3. **Adapters (WebApi):** implementa el puerto.
-   - `Adapters/WebApi/{Feature}/{Feature}Gateway.cs`
-   - Si el gateway necesita un `DelegatingHandler` propio (por ejemplo,
-     un header de correlación o reintentos por feature), regístralo en
-     `Adapters/WebApi/Handlers/` y adjúntalo al `HttpClient` en
-     `Program.cs` o en `DependencyContainer`.
-
-4. **Frameworks:** crea el componente Razor.
-   - `Frameworks/Views/Pages/{Feature}/{Action}.razor`
-   - `Frameworks/Views/Pages/{Feature}/{Action}.razor.cs`
-
-5. **IoC:** registra la implementación si la inyección automática no la
-   encuentra (`Frameworks/IoC/DependencyContainer.cs`).
-
-6. **Tests:** prueba el ViewModel y el Validator sin levantar Blazor ni
-   `HttpClient`.
-
-> **Tip:** si una feature es muy pequeña (como Auth), puedes agruparla
-> en una sola carpeta por capa (`Auth/`) en lugar de crear una carpeta
-> por acción.
-
----
 
 ## 8. Antipatrones a evitar
 
@@ -3997,21 +3868,20 @@ Sigue estos pasos para mantener el orden de capas y Vertical Slice:
 
 ---
 
-## 9. Beneficios de esta combinación
+## 9. Beneficios de Clean Architecture
 
-- **Cambios localizados:** una feature vive junta; tocarla no rompe otras.
+- **Cambios localizados:** cada caso de uso vive en su capa; modificarlo no afecta a otras capas.
 - **Testabilidad:** Entities, Validators y ViewModels se prueban sin Blazor.
 - **Sustituibilidad:** cambiar REST por gRPC, Tailwind CSS por MudBlazor o
   WebAssembly por MAUI es un cambio en una capa externa.
 - **Escalabilidad cognitiva:** un desarrollador solo necesita entender la
-  feature que está tocando.
+  capa que está tocando.
 
 ---
 
 ## 10. Lecturas recomendadas
 
 - Robert C. Martin — *Clean Architecture* (2017).
-- Jimmy Bogard — *Vertical Slice Architecture*.
 - Alistair Cockburn — *Hexagonal Architecture* (Ports & Adapters).
 - Jeffrey Palermo — *Onion Architecture*.
 - Vaughn Vernon — *Implementing Domain-Driven Design*.
@@ -4297,13 +4167,12 @@ Write-Host "Writing documentation/README.md..." -ForegroundColor Yellow
 $readme = @'
 # $ProjectName
 
-Aplicación Blazor WebAssembly con Clean Architecture y Vertical Slice Architecture.
+Aplicación Blazor WebAssembly con Clean Architecture.
 
 ## Arquitectura
 
 Este proyecto combina:
 - **Clean Architecture**: Capas concéntricas donde el dominio es el centro
-- **Vertical Slice Architecture**: Código organizado por features (casos de uso)
 
 Para más detalles, consulta [architecture-guide.md](architecture-guide.md).
 

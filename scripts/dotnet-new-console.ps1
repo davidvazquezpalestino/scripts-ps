@@ -79,13 +79,11 @@ dotnet add src/Api/Console reference src/Api/IoC
 # ADD PACKAGES
 # =========================
 # Application
-dotnet add src/Application package Microsoft.Extensions.DependencyInjection.Abstractions
+
 dotnet add src/Application package Microsoft.Extensions.Options
-dotnet add src/Application package DependencyInjection.ReflectionExtensions
 
 # Infrastructure
-dotnet add src/Infrastructure package Microsoft.Extensions.DependencyInjection.Abstractions
-dotnet add src/Infrastructure package DependencyInjection.ReflectionExtensions
+
 
 # IoC
 dotnet add src/Api/IoC package Microsoft.Extensions.Hosting
@@ -95,7 +93,6 @@ dotnet add src/Api/IoC package Microsoft.Extensions.Configuration.EnvironmentVar
 dotnet add src/Api/IoC package Microsoft.Extensions.Configuration.Binder
 dotnet add src/Api/IoC package Microsoft.Extensions.DependencyInjection
 dotnet add src/Api/IoC package Microsoft.Extensions.Options.ConfigurationExtensions
-dotnet add src/Api/IoC package DependencyInjection.ReflectionExtensions
 
 # Console
 dotnet add src/Api/Console package Microsoft.Extensions.Hosting
@@ -312,13 +309,12 @@ New-Item -ItemType Directory -Path "documentation" -Force | Out-Null
 $readme = @'
 # $ProjectName
 
-Aplicación de consola con Clean Architecture y Vertical Slice Architecture.
+Aplicación de consola con Clean Architecture.
 
 ## Arquitectura
 
 Este proyecto combina:
 - **Clean Architecture**: Capas concéntricas donde el dominio es el centro
-- **Vertical Slice Architecture**: Código organizado por features (casos de uso)
 - **Hexagonal Architecture**: Puertos (interfaces) y adaptadores (implementaciones)
 
 ## Estructura del Proyecto
