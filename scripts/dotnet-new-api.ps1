@@ -137,7 +137,7 @@ New-Item -ItemType Directory -Path "tests"
 # y la carpeta-capa (Application, Infrastructure, Api, etc.) pueda alojar proyectos hermanos.
 
 # API host (Frameworks & Drivers)
-dotnet new web -n "$ProjectName.WebApi" -o "src/Api/WebApi"
+dotnet new web -n "$ProjectName.WebApi" -o "src/WebApi"
 
 # Application sub-projects (reglas de aplicación, separate projects)
 dotnet new classlib -n "$ProjectName.Abstractions" -o "src/Application/Abstractions"
@@ -147,54 +147,54 @@ dotnet new classlib -n "$ProjectName.Queries" -o "src/Application/Queries"
 dotnet new classlib -n "$ProjectName.Validators" -o "src/Application/Validators"
 
 # Interface Adapters (controllers y gateways)
-dotnet new classlib -n "$ProjectName.Controllers" -o "src/Infrastructure/Controllers"
+dotnet new classlib -n "$ProjectName.Controllers" -o "src/Api/Controllers"
 
 # IoC Project (composición raíz, Frameworks & Drivers)
-dotnet new classlib -n "$ProjectName.IoC" -o "src/Api/IoC"
+dotnet new classlib -n "$ProjectName.IoC" -o "src/Infrastructure/IoC"
 
 # Entities (capa central: reglas de negocio de empresa)
 dotnet new classlib -n "$ProjectName.Entities" -o "src/Domain"
 
 # Frameworks & Drivers: bases de datos
 if ($USE_SQLSERVER -or $USE_MYSQL -or $USE_POSTGRES -or $USE_ORACLE -or $USE_MONGO) {
-    New-Item -ItemType Directory -Path "src/Api/DataBases" -Force
+    New-Item -ItemType Directory -Path "src/Infrastructure/DataBases" -Force
 }
 
 # Create specific DB projects based on selection
 if ($USE_SQLSERVER) {
-    dotnet new classlib -n "$ProjectName.SqlServer" -o "src/Api/DataBases/SQLServer"
+    dotnet new classlib -n "$ProjectName.SqlServer" -o "src/Infrastructure/DataBases/SQLServer"
 }
 if ($USE_MYSQL) {
-    dotnet new classlib -n "$ProjectName.MySql" -o "src/Api/DataBases/MySQL"
+    dotnet new classlib -n "$ProjectName.MySql" -o "src/Infrastructure/DataBases/MySQL"
 }
 if ($USE_POSTGRES) {
-    dotnet new classlib -n "$ProjectName.PostgreSql" -o "src/Api/DataBases/PostgreSQL"
+    dotnet new classlib -n "$ProjectName.PostgreSql" -o "src/Infrastructure/DataBases/PostgreSQL"
 }
 if ($USE_ORACLE) {
-    dotnet new classlib -n "$ProjectName.Oracle" -o "src/Api/DataBases/Oracle"
+    dotnet new classlib -n "$ProjectName.Oracle" -o "src/Infrastructure/DataBases/Oracle"
 }
 if ($USE_MONGO) {
-    dotnet new classlib -n "$ProjectName.MongoDb" -o "src/Api/DataBases/MongoDB"
+    dotnet new classlib -n "$ProjectName.MongoDb" -o "src/Infrastructure/DataBases/MongoDB"
 }
 
 # RabbitMQ (opcional)
 if ($USE_RABBITMQ) {
-    New-Item -ItemType Directory -Path "src/Api/Messaging" -Force -ErrorAction SilentlyContinue
-    dotnet new classlib -n "$ProjectName.RabbitMQ" -o "src/Api/Messaging/RabbitMQ"
+    New-Item -ItemType Directory -Path "src/Infrastructure/Messaging" -Force -ErrorAction SilentlyContinue
+    dotnet new classlib -n "$ProjectName.RabbitMQ" -o "src/Infrastructure/Messaging/RabbitMQ"
 }
 
 # External APIs / Web Services (opcional, gateways en Interface Adapters)
 if ($USE_EXTERNAL_APIS) {
-    dotnet new classlib -n "$ProjectName.WebApis" -o "src/Infrastructure/WebApis"
+    dotnet new classlib -n "$ProjectName.WebApis" -o "src/Api/WebApis"
 }
 
 if ($USE_REDIS) {
-    dotnet new classlib -n "$ProjectName.Redis" -o "src/Api/Redis"
+    dotnet new classlib -n "$ProjectName.Redis" -o "src/Infrastructure/Redis"
 }
 
 # Azure Key Vault (opcional)
 if ($USE_KEYVAULT) {
-    dotnet new classlib -n "$ProjectName.AzureKeyVault" -o "src/Api/AzureKeyVault"
+    dotnet new classlib -n "$ProjectName.AzureKeyVault" -o "src/Infrastructure/AzureKeyVault"
 }
 
 # Tests (xUnit.net v3)
@@ -219,19 +219,19 @@ Remove-Item "src/Application/Abstractions/Class1.cs" -Force -ErrorAction Silentl
 Remove-Item "src/Application/Commands/Class1.cs" -Force -ErrorAction SilentlyContinue
 Remove-Item "src/Application/Models/Class1.cs" -Force -ErrorAction SilentlyContinue
 Remove-Item "src/Application/Queries/Class1.cs" -Force -ErrorAction SilentlyContinue
-Remove-Item "src/Infrastructure/Controllers/Class1.cs" -Force -ErrorAction SilentlyContinue
-Remove-Item "src/Api/IoC/Class1.cs" -Force -ErrorAction SilentlyContinue
+Remove-Item "src/Api/Controllers/Class1.cs" -Force -ErrorAction SilentlyContinue
+Remove-Item "src/Infrastructure/IoC/Class1.cs" -Force -ErrorAction SilentlyContinue
 Remove-Item "src/Domain/Class1.cs" -Force -ErrorAction SilentlyContinue
 Remove-Item "src/Application/Validators/Class1.cs" -Force -ErrorAction SilentlyContinue
-if ($USE_SQLSERVER) { Remove-Item "src/Api/DataBases/SQLServer/Class1.cs" -Force -ErrorAction SilentlyContinue }
-if ($USE_MYSQL) { Remove-Item "src/Api/DataBases/MySQL/Class1.cs" -Force -ErrorAction SilentlyContinue }
-if ($USE_POSTGRES) { Remove-Item "src/Api/DataBases/PostgreSQL/Class1.cs" -Force -ErrorAction SilentlyContinue }
-if ($USE_ORACLE) { Remove-Item "src/Api/DataBases/Oracle/Class1.cs" -Force -ErrorAction SilentlyContinue }
-if ($USE_MONGO) { Remove-Item "src/Api/DataBases/MongoDB/Class1.cs" -Force -ErrorAction SilentlyContinue }
-if ($USE_RABBITMQ) { Remove-Item "src/Api/Messaging/RabbitMQ/Class1.cs" -Force -ErrorAction SilentlyContinue }
-if ($USE_EXTERNAL_APIS) { Remove-Item "src/Infrastructure/WebApis/Class1.cs" -Force -ErrorAction SilentlyContinue }
-if ($USE_REDIS) { Remove-Item "src/Api/Redis/Class1.cs" -Force -ErrorAction SilentlyContinue }
-if ($USE_KEYVAULT) { Remove-Item "src/Api/AzureKeyVault/Class1.cs" -Force -ErrorAction SilentlyContinue }
+if ($USE_SQLSERVER) { Remove-Item "src/Infrastructure/DataBases/SQLServer/Class1.cs" -Force -ErrorAction SilentlyContinue }
+if ($USE_MYSQL) { Remove-Item "src/Infrastructure/DataBases/MySQL/Class1.cs" -Force -ErrorAction SilentlyContinue }
+if ($USE_POSTGRES) { Remove-Item "src/Infrastructure/DataBases/PostgreSQL/Class1.cs" -Force -ErrorAction SilentlyContinue }
+if ($USE_ORACLE) { Remove-Item "src/Infrastructure/DataBases/Oracle/Class1.cs" -Force -ErrorAction SilentlyContinue }
+if ($USE_MONGO) { Remove-Item "src/Infrastructure/DataBases/MongoDB/Class1.cs" -Force -ErrorAction SilentlyContinue }
+if ($USE_RABBITMQ) { Remove-Item "src/Infrastructure/Messaging/RabbitMQ/Class1.cs" -Force -ErrorAction SilentlyContinue }
+if ($USE_EXTERNAL_APIS) { Remove-Item "src/Api/WebApis/Class1.cs" -Force -ErrorAction SilentlyContinue }
+if ($USE_REDIS) { Remove-Item "src/Infrastructure/Redis/Class1.cs" -Force -ErrorAction SilentlyContinue }
+if ($USE_KEYVAULT) { Remove-Item "src/Infrastructure/AzureKeyVault/Class1.cs" -Force -ErrorAction SilentlyContinue }
 Remove-Item "tests/UnitTests/Class1.cs" -Force -ErrorAction SilentlyContinue
 Remove-Item "tests/UnitTests/UnitTest1.cs" -Force -ErrorAction SilentlyContinue
 
@@ -246,24 +246,24 @@ Get-ChildItem -Path 'src','tests' -Recurse -Filter *.csproj | ForEach-Object {
 # ADD TO SOLUTION
 # =========================
 
-dotnet sln add src/Api/WebApi
+dotnet sln add src/WebApi
 dotnet sln add src/Application/Abstractions
 dotnet sln add src/Application/Commands
 dotnet sln add src/Application/Models
 dotnet sln add src/Application/Queries
 dotnet sln add src/Application/Validators
-dotnet sln add src/Infrastructure/Controllers
-dotnet sln add src/Api/IoC
+dotnet sln add src/Api/Controllers
+dotnet sln add src/Infrastructure/IoC
 dotnet sln add src/Domain
-if ($USE_SQLSERVER) { dotnet sln add src/Api/DataBases/SQLServer }
-if ($USE_MYSQL) { dotnet sln add src/Api/DataBases/MySQL }
-if ($USE_POSTGRES) { dotnet sln add src/Api/DataBases/PostgreSQL }
-if ($USE_ORACLE) { dotnet sln add src/Api/DataBases/Oracle }
-if ($USE_MONGO) { dotnet sln add src/Api/DataBases/MongoDB }
-if ($USE_RABBITMQ) { dotnet sln add src/Api/Messaging/RabbitMQ }
-if ($USE_EXTERNAL_APIS) { dotnet sln add src/Infrastructure/WebApis }
-if ($USE_REDIS) { dotnet sln add src/Api/Redis }
-if ($USE_KEYVAULT) { dotnet sln add src/Api/AzureKeyVault }
+if ($USE_SQLSERVER) { dotnet sln add src/Infrastructure/DataBases/SQLServer }
+if ($USE_MYSQL) { dotnet sln add src/Infrastructure/DataBases/MySQL }
+if ($USE_POSTGRES) { dotnet sln add src/Infrastructure/DataBases/PostgreSQL }
+if ($USE_ORACLE) { dotnet sln add src/Infrastructure/DataBases/Oracle }
+if ($USE_MONGO) { dotnet sln add src/Infrastructure/DataBases/MongoDB }
+if ($USE_RABBITMQ) { dotnet sln add src/Infrastructure/Messaging/RabbitMQ }
+if ($USE_EXTERNAL_APIS) { dotnet sln add src/Api/WebApis }
+if ($USE_REDIS) { dotnet sln add src/Infrastructure/Redis }
+if ($USE_KEYVAULT) { dotnet sln add src/Infrastructure/AzureKeyVault }
 dotnet sln add tests/UnitTests
 
 # =========================
@@ -286,62 +286,62 @@ dotnet add src/Application/Validators reference src/Application/Commands
 dotnet add src/Application/Validators reference src/Application/Models
 
 # Controllers (Infrastructure) depend only on Application layer projects
-dotnet add src/Infrastructure/Controllers reference src/Application/Commands
-dotnet add src/Infrastructure/Controllers reference src/Application/Queries
-dotnet add src/Infrastructure/Controllers reference src/Application/Models
-dotnet add src/Infrastructure/Controllers reference src/Application/Abstractions
+dotnet add src/Api/Controllers reference src/Application/Commands
+dotnet add src/Api/Controllers reference src/Application/Queries
+dotnet add src/Api/Controllers reference src/Application/Models
+dotnet add src/Api/Controllers reference src/Application/Abstractions
 # IoC depends on all Application projects + Infrastructure + Api + Domain
-dotnet add src/Api/IoC reference src/Application/Abstractions
-dotnet add src/Api/IoC reference src/Application/Commands
-dotnet add src/Api/IoC reference src/Application/Models
-dotnet add src/Api/IoC reference src/Application/Queries
-dotnet add src/Api/IoC reference src/Application/Validators
-dotnet add src/Api/IoC reference src/Infrastructure/Controllers
-if ($USE_SQLSERVER) { dotnet add src/Api/IoC reference src/Api/DataBases/SQLServer }
-if ($USE_MYSQL) { dotnet add src/Api/IoC reference src/Api/DataBases/MySQL }
-if ($USE_POSTGRES) { dotnet add src/Api/IoC reference src/Api/DataBases/PostgreSQL }
-if ($USE_ORACLE) { dotnet add src/Api/IoC reference src/Api/DataBases/Oracle }
-if ($USE_MONGO) { dotnet add src/Api/IoC reference src/Api/DataBases/MongoDB }
-if ($USE_EXTERNAL_APIS) { dotnet add src/Api/IoC reference src/Infrastructure/WebApis }
-if ($USE_REDIS) { dotnet add src/Api/IoC reference src/Api/Redis }
-if ($USE_KEYVAULT) { dotnet add src/Api/IoC reference src/Api/AzureKeyVault }
-dotnet add src/Api/IoC reference src/Domain
+dotnet add src/Infrastructure/IoC reference src/Application/Abstractions
+dotnet add src/Infrastructure/IoC reference src/Application/Commands
+dotnet add src/Infrastructure/IoC reference src/Application/Models
+dotnet add src/Infrastructure/IoC reference src/Application/Queries
+dotnet add src/Infrastructure/IoC reference src/Application/Validators
+dotnet add src/Infrastructure/IoC reference src/Api/Controllers
+if ($USE_SQLSERVER) { dotnet add src/Infrastructure/IoC reference src/Infrastructure/DataBases/SQLServer }
+if ($USE_MYSQL) { dotnet add src/Infrastructure/IoC reference src/Infrastructure/DataBases/MySQL }
+if ($USE_POSTGRES) { dotnet add src/Infrastructure/IoC reference src/Infrastructure/DataBases/PostgreSQL }
+if ($USE_ORACLE) { dotnet add src/Infrastructure/IoC reference src/Infrastructure/DataBases/Oracle }
+if ($USE_MONGO) { dotnet add src/Infrastructure/IoC reference src/Infrastructure/DataBases/MongoDB }
+if ($USE_EXTERNAL_APIS) { dotnet add src/Infrastructure/IoC reference src/Api/WebApis }
+if ($USE_REDIS) { dotnet add src/Infrastructure/IoC reference src/Infrastructure/Redis }
+if ($USE_KEYVAULT) { dotnet add src/Infrastructure/IoC reference src/Infrastructure/AzureKeyVault }
+dotnet add src/Infrastructure/IoC reference src/Domain
 
-if ($USE_SQLSERVER) { dotnet add src/Api/DataBases/SQLServer reference src/Domain }
-if ($USE_MYSQL) { dotnet add src/Api/DataBases/MySQL reference src/Domain }
-if ($USE_POSTGRES) { dotnet add src/Api/DataBases/PostgreSQL reference src/Domain }
-if ($USE_ORACLE) { dotnet add src/Api/DataBases/Oracle reference src/Domain }
-if ($USE_MONGO) { dotnet add src/Api/DataBases/MongoDB reference src/Domain }
+if ($USE_SQLSERVER) { dotnet add src/Infrastructure/DataBases/SQLServer reference src/Domain }
+if ($USE_MYSQL) { dotnet add src/Infrastructure/DataBases/MySQL reference src/Domain }
+if ($USE_POSTGRES) { dotnet add src/Infrastructure/DataBases/PostgreSQL reference src/Domain }
+if ($USE_ORACLE) { dotnet add src/Infrastructure/DataBases/Oracle reference src/Domain }
+if ($USE_MONGO) { dotnet add src/Infrastructure/DataBases/MongoDB reference src/Domain }
 if ($USE_RABBITMQ) {
-    dotnet add src/Api/Messaging/RabbitMQ reference src/Domain
-    dotnet add src/Api/IoC reference src/Api/Messaging/RabbitMQ
+    dotnet add src/Infrastructure/Messaging/RabbitMQ reference src/Domain
+    dotnet add src/Infrastructure/IoC reference src/Infrastructure/Messaging/RabbitMQ
 }
 if ($USE_EXTERNAL_APIS) {
-    dotnet add src/Infrastructure/WebApis reference src/Domain
+    dotnet add src/Api/WebApis reference src/Domain
 }
 if ($USE_KEYVAULT) {
-    dotnet add src/Api/AzureKeyVault reference src/Domain
+    dotnet add src/Infrastructure/AzureKeyVault reference src/Domain
 }
 if ($USE_SQLSERVER -and $USE_KEYVAULT) {
-    dotnet add src/Api/DataBases/SQLServer reference src/Api/AzureKeyVault
+    dotnet add src/Infrastructure/DataBases/SQLServer reference src/Infrastructure/AzureKeyVault
 }
 
 $applicationPortAdapters = @()
-if ($USE_SQLSERVER) { $applicationPortAdapters += "src/Api/DataBases/SQLServer" }
-if ($USE_MYSQL) { $applicationPortAdapters += "src/Api/DataBases/MySQL" }
-if ($USE_POSTGRES) { $applicationPortAdapters += "src/Api/DataBases/PostgreSQL" }
-if ($USE_ORACLE) { $applicationPortAdapters += "src/Api/DataBases/Oracle" }
-if ($USE_MONGO) { $applicationPortAdapters += "src/Api/DataBases/MongoDB" }
-if ($USE_RABBITMQ) { $applicationPortAdapters += "src/Api/Messaging/RabbitMQ" }
-if ($USE_EXTERNAL_APIS) { $applicationPortAdapters += "src/Infrastructure/WebApis" }
-if ($USE_REDIS) { $applicationPortAdapters += "src/Api/Redis" }
-if ($USE_KEYVAULT) { $applicationPortAdapters += "src/Api/AzureKeyVault" }
+if ($USE_SQLSERVER) { $applicationPortAdapters += "src/Infrastructure/DataBases/SQLServer" }
+if ($USE_MYSQL) { $applicationPortAdapters += "src/Infrastructure/DataBases/MySQL" }
+if ($USE_POSTGRES) { $applicationPortAdapters += "src/Infrastructure/DataBases/PostgreSQL" }
+if ($USE_ORACLE) { $applicationPortAdapters += "src/Infrastructure/DataBases/Oracle" }
+if ($USE_MONGO) { $applicationPortAdapters += "src/Infrastructure/DataBases/MongoDB" }
+if ($USE_RABBITMQ) { $applicationPortAdapters += "src/Infrastructure/Messaging/RabbitMQ" }
+if ($USE_EXTERNAL_APIS) { $applicationPortAdapters += "src/Api/WebApis" }
+if ($USE_REDIS) { $applicationPortAdapters += "src/Infrastructure/Redis" }
+if ($USE_KEYVAULT) { $applicationPortAdapters += "src/Infrastructure/AzureKeyVault" }
 foreach ($adapter in $applicationPortAdapters) {
     dotnet add $adapter reference src/Application/Abstractions
 }
 
 # API host depends on IoC
-dotnet add src/Api/WebApi reference src/Api/IoC
+dotnet add src/WebApi reference src/Infrastructure/IoC
 
 # Tests
 dotnet add tests/UnitTests reference src/Application/Abstractions
@@ -376,7 +376,7 @@ dotnet add src/Application/Validators package Microsoft.Extensions.DependencyInj
 dotnet add src/Application/Validators package DependencyInjection.ReflectionExtensions
 
 # Controllers needs ASP.NET Core framework reference (ControllerBase, [ApiController], etc.)
-$controllersCsproj = "src/Infrastructure/Controllers/$ProjectName.Controllers.csproj"
+$controllersCsproj = "src/Api/Controllers/$ProjectName.Controllers.csproj"
 [xml]$controllersXml = Get-Content $controllersCsproj
 if (-not ($controllersXml.Project.ItemGroup | Where-Object { $_.FrameworkReference.Include -eq "Microsoft.AspNetCore.App" })) {
     $itemGroup = $controllersXml.CreateElement("ItemGroup")
@@ -388,83 +388,83 @@ if (-not ($controllersXml.Project.ItemGroup | Where-Object { $_.FrameworkReferen
 }
 
 # IoC
-dotnet add src/Api/IoC package Microsoft.Extensions.DependencyInjection
-dotnet add src/Api/IoC package FluentValidation
-dotnet add src/Api/IoC package DependencyInjection.ReflectionExtensions
-dotnet add src/Api/IoC package CoreJsonWebToken
+dotnet add src/Infrastructure/IoC package Microsoft.Extensions.DependencyInjection
+dotnet add src/Infrastructure/IoC package FluentValidation
+dotnet add src/Infrastructure/IoC package DependencyInjection.ReflectionExtensions
+dotnet add src/Infrastructure/IoC package CoreJsonWebToken
 if ($USE_REDIS) {
-    dotnet add src/Api/Redis package StackExchange.Redis
-    dotnet add src/Api/Redis package Microsoft.Extensions.Options
-    dotnet add src/Api/Redis package Microsoft.Extensions.DependencyInjection.Abstractions
+    dotnet add src/Infrastructure/Redis package StackExchange.Redis
+    dotnet add src/Infrastructure/Redis package Microsoft.Extensions.Options
+    dotnet add src/Infrastructure/Redis package Microsoft.Extensions.DependencyInjection.Abstractions
 }
 
 # Api: persistencia
 if ($USE_SQLSERVER) {
-    dotnet add src/Api/DataBases/SQLServer package Microsoft.EntityFrameworkCore
-    dotnet add src/Api/DataBases/SQLServer package Microsoft.EntityFrameworkCore.SqlServer
-    dotnet add src/Api/DataBases/SQLServer package Dapper
-    dotnet add src/Api/DataBases/SQLServer package Microsoft.Extensions.DependencyInjection.Abstractions
-    dotnet add src/Api/DataBases/SQLServer package Microsoft.Extensions.Options.ConfigurationExtensions
-    dotnet add src/Api/DataBases/SQLServer package DependencyInjection.ReflectionExtensions
-    dotnet add src/Api/DataBases/SQLServer package Serilog.AspNetCore
-    dotnet add src/Api/DataBases/SQLServer package Serilog.Sinks.MSSqlServer
+    dotnet add src/Infrastructure/DataBases/SQLServer package Microsoft.EntityFrameworkCore
+    dotnet add src/Infrastructure/DataBases/SQLServer package Microsoft.EntityFrameworkCore.SqlServer
+    dotnet add src/Infrastructure/DataBases/SQLServer package Dapper
+    dotnet add src/Infrastructure/DataBases/SQLServer package Microsoft.Extensions.DependencyInjection.Abstractions
+    dotnet add src/Infrastructure/DataBases/SQLServer package Microsoft.Extensions.Options.ConfigurationExtensions
+    dotnet add src/Infrastructure/DataBases/SQLServer package DependencyInjection.ReflectionExtensions
+    dotnet add src/Infrastructure/DataBases/SQLServer package Serilog.AspNetCore
+    dotnet add src/Infrastructure/DataBases/SQLServer package Serilog.Sinks.MSSqlServer
 }
 if ($USE_MYSQL) {
-    dotnet add src/Api/DataBases/MySQL package Microsoft.EntityFrameworkCore
-    dotnet add src/Api/DataBases/MySQL package Pomelo.EntityFrameworkCore.MySql
-    dotnet add src/Api/DataBases/MySQL package Dapper
-    dotnet add src/Api/DataBases/MySQL package Microsoft.Extensions.DependencyInjection.Abstractions
-    dotnet add src/Api/DataBases/MySQL package Microsoft.Extensions.Options.ConfigurationExtensions
-    dotnet add src/Api/DataBases/MySQL package DependencyInjection.ReflectionExtensions
+    dotnet add src/Infrastructure/DataBases/MySQL package Microsoft.EntityFrameworkCore
+    dotnet add src/Infrastructure/DataBases/MySQL package Pomelo.EntityFrameworkCore.MySql
+    dotnet add src/Infrastructure/DataBases/MySQL package Dapper
+    dotnet add src/Infrastructure/DataBases/MySQL package Microsoft.Extensions.DependencyInjection.Abstractions
+    dotnet add src/Infrastructure/DataBases/MySQL package Microsoft.Extensions.Options.ConfigurationExtensions
+    dotnet add src/Infrastructure/DataBases/MySQL package DependencyInjection.ReflectionExtensions
 }
 if ($USE_POSTGRES) {
-    dotnet add src/Api/DataBases/PostgreSQL package Microsoft.EntityFrameworkCore
-    dotnet add src/Api/DataBases/PostgreSQL package Npgsql.EntityFrameworkCore.PostgreSQL
-    dotnet add src/Api/DataBases/PostgreSQL package Dapper
-    dotnet add src/Api/DataBases/PostgreSQL package Microsoft.Extensions.DependencyInjection.Abstractions
-    dotnet add src/Api/DataBases/PostgreSQL package Microsoft.Extensions.Options.ConfigurationExtensions
-    dotnet add src/Api/DataBases/PostgreSQL package DependencyInjection.ReflectionExtensions
+    dotnet add src/Infrastructure/DataBases/PostgreSQL package Microsoft.EntityFrameworkCore
+    dotnet add src/Infrastructure/DataBases/PostgreSQL package Npgsql.EntityFrameworkCore.PostgreSQL
+    dotnet add src/Infrastructure/DataBases/PostgreSQL package Dapper
+    dotnet add src/Infrastructure/DataBases/PostgreSQL package Microsoft.Extensions.DependencyInjection.Abstractions
+    dotnet add src/Infrastructure/DataBases/PostgreSQL package Microsoft.Extensions.Options.ConfigurationExtensions
+    dotnet add src/Infrastructure/DataBases/PostgreSQL package DependencyInjection.ReflectionExtensions
 }
 if ($USE_ORACLE) {
-    dotnet add src/Api/DataBases/Oracle package Microsoft.EntityFrameworkCore
-    dotnet add src/Api/DataBases/Oracle package Oracle.EntityFrameworkCore
-    dotnet add src/Api/DataBases/Oracle package Dapper
-    dotnet add src/Api/DataBases/Oracle package Microsoft.Extensions.DependencyInjection.Abstractions
-    dotnet add src/Api/DataBases/Oracle package Microsoft.Extensions.Options.ConfigurationExtensions
-    dotnet add src/Api/DataBases/Oracle package DependencyInjection.ReflectionExtensions
+    dotnet add src/Infrastructure/DataBases/Oracle package Microsoft.EntityFrameworkCore
+    dotnet add src/Infrastructure/DataBases/Oracle package Oracle.EntityFrameworkCore
+    dotnet add src/Infrastructure/DataBases/Oracle package Dapper
+    dotnet add src/Infrastructure/DataBases/Oracle package Microsoft.Extensions.DependencyInjection.Abstractions
+    dotnet add src/Infrastructure/DataBases/Oracle package Microsoft.Extensions.Options.ConfigurationExtensions
+    dotnet add src/Infrastructure/DataBases/Oracle package DependencyInjection.ReflectionExtensions
 }
 if ($USE_MONGO) {
-    dotnet add src/Api/DataBases/MongoDB package MongoDB.Driver
-    dotnet add src/Api/DataBases/MongoDB package Microsoft.Extensions.DependencyInjection.Abstractions
-    dotnet add src/Api/DataBases/MongoDB package Microsoft.Extensions.Options.ConfigurationExtensions
-    dotnet add src/Api/DataBases/MongoDB package DependencyInjection.ReflectionExtensions
+    dotnet add src/Infrastructure/DataBases/MongoDB package MongoDB.Driver
+    dotnet add src/Infrastructure/DataBases/MongoDB package Microsoft.Extensions.DependencyInjection.Abstractions
+    dotnet add src/Infrastructure/DataBases/MongoDB package Microsoft.Extensions.Options.ConfigurationExtensions
+    dotnet add src/Infrastructure/DataBases/MongoDB package DependencyInjection.ReflectionExtensions
 }
 
 # RabbitMQ
 if ($USE_RABBITMQ) {
-    dotnet add src/Api/Messaging/RabbitMQ package RabbitMQ.Client
-    dotnet add src/Api/Messaging/RabbitMQ package Microsoft.Extensions.DependencyInjection.Abstractions
-    dotnet add src/Api/Messaging/RabbitMQ package DependencyInjection.ReflectionExtensions
+    dotnet add src/Infrastructure/Messaging/RabbitMQ package RabbitMQ.Client
+    dotnet add src/Infrastructure/Messaging/RabbitMQ package Microsoft.Extensions.DependencyInjection.Abstractions
+    dotnet add src/Infrastructure/Messaging/RabbitMQ package DependencyInjection.ReflectionExtensions
 }
 
 # External Services (gateways)
 if ($USE_EXTERNAL_APIS) {
-    dotnet add src/Infrastructure/WebApis package Microsoft.Extensions.DependencyInjection.Abstractions
-    dotnet add src/Infrastructure/WebApis package DependencyInjection.ReflectionExtensions
+    dotnet add src/Api/WebApis package Microsoft.Extensions.DependencyInjection.Abstractions
+    dotnet add src/Api/WebApis package DependencyInjection.ReflectionExtensions
 }
 
 # Azure Key Vault
 if ($USE_KEYVAULT) {
-    dotnet add src/Api/AzureKeyVault package Azure.Identity
-    dotnet add src/Api/AzureKeyVault package Azure.Security.KeyVault.Secrets
-    dotnet add src/Api/AzureKeyVault package Microsoft.Extensions.Options
-    dotnet add src/Api/AzureKeyVault package Microsoft.Extensions.DependencyInjection.Abstractions
-    dotnet add src/Api/AzureKeyVault package DependencyInjection.ReflectionExtensions
+    dotnet add src/Infrastructure/AzureKeyVault package Azure.Identity
+    dotnet add src/Infrastructure/AzureKeyVault package Azure.Security.KeyVault.Secrets
+    dotnet add src/Infrastructure/AzureKeyVault package Microsoft.Extensions.Options
+    dotnet add src/Infrastructure/AzureKeyVault package Microsoft.Extensions.DependencyInjection.Abstractions
+    dotnet add src/Infrastructure/AzureKeyVault package DependencyInjection.ReflectionExtensions
 }
 
 # API host
-dotnet add src/Api/WebApi package Scalar.AspNetCore
-dotnet add src/Api/WebApi package Swashbuckle.AspNetCore
+dotnet add src/WebApi package Scalar.AspNetCore
+dotnet add src/WebApi package Swashbuckle.AspNetCore
 
 # Tests
 dotnet add tests/UnitTests package FluentAssertions
@@ -478,7 +478,7 @@ New-Item -ItemType Directory -Path "src/Domain/Entities"
 New-Item -ItemType Directory -Path "src/Domain/ValueObjects"
 New-Item -ItemType Directory -Path "src/Domain/Enums"
 New-Item -ItemType Directory -Path "src/Domain/Interfaces"
-New-Item -ItemType Directory -Path "src/Api/DataBases/Options" -Force
+New-Item -ItemType Directory -Path "src/Infrastructure/DataBases/Options" -Force
 
 # Keep entity folders visible in Visual Studio Solution Explorer
 "" | Set-Content "src/Domain/Entities/.gitkeep"
@@ -488,9 +488,9 @@ New-Item -ItemType Directory -Path "src/Api/DataBases/Options" -Force
 
 # API host structure
 
-New-Item -ItemType Directory -Path "src/Api/WebApi/Middleware" -Force
-New-Item -ItemType Directory -Path "src/Api/WebApi/Configurations" -Force
-New-Item -ItemType Directory -Path "src/Api/WebApi/Properties" -Force
+New-Item -ItemType Directory -Path "src/WebApi/Middleware" -Force
+New-Item -ItemType Directory -Path "src/WebApi/Configurations" -Force
+New-Item -ItemType Directory -Path "src/WebApi/Properties" -Force
 
 # launchSettings.json (puertos determin�sticos por proyecto para evitar choques)
 @"
@@ -517,7 +517,7 @@ New-Item -ItemType Directory -Path "src/Api/WebApi/Properties" -Force
     }
   }
 }
-"@ | Set-Content "src/Api/WebApi/Properties/launchSettings.json"
+"@ | Set-Content "src/WebApi/Properties/launchSettings.json"
 
 # appsettings.json
 @"
@@ -526,7 +526,7 @@ New-Item -ItemType Directory -Path "src/Api/WebApi/Properties" -Force
         "EnvironmentName": "Production" /*Development, Staging, Production*/
     }
 }
-"@ | Set-Content "src/Api/WebApi/appsettings.json"
+"@ | Set-Content "src/WebApi/appsettings.json"
 
 # appsettings.Development.json
 $dataBaseOptionsDevList = @()
@@ -561,7 +561,7 @@ $dataBaseOptionsDev
     }
 }
 "@
-$devAppSettings | Set-Content "src/Api/WebApi/appsettings.Development.json"
+$devAppSettings | Set-Content "src/WebApi/appsettings.Development.json"
 
 # appsettings.Production.json
 $dataBaseOptionsProdList = @()
@@ -596,7 +596,7 @@ $dataBaseOptionsProd
     }
 }
 "@
-$prodAppSettings | Set-Content "src/Api/WebApi/appsettings.Production.json"
+$prodAppSettings | Set-Content "src/WebApi/appsettings.Production.json"
 
 # CREATE BASIC FILES
 # =========================
@@ -940,9 +940,9 @@ global using $ProjectName.MongoDb.Models;
 "@
 
 if ($USE_SQLSERVER) {
-    $sqlServerDependencyContainer | Set-Content "src/Api/DataBases/SQLServer/DependencyContainer.cs"
-    $sqlServerSerilogConfiguration | Set-Content "src/Api/DataBases/SQLServer/SerilogConfiguration.cs"
-    New-Item -ItemType Directory -Path "src/Api/DataBases/SQLServer/Models" -Force | Out-Null
+    $sqlServerDependencyContainer | Set-Content "src/Infrastructure/DataBases/SQLServer/DependencyContainer.cs"
+    $sqlServerSerilogConfiguration | Set-Content "src/Infrastructure/DataBases/SQLServer/SerilogConfiguration.cs"
+    New-Item -ItemType Directory -Path "src/Infrastructure/DataBases/SQLServer/Models" -Force | Out-Null
     @"
 namespace $ProjectName.SqlServer.Models
 {
@@ -958,11 +958,11 @@ namespace $ProjectName.SqlServer.Models
         public string ConnectionString => `$"Server={Server},{Port};Database={Database};User Id={User};Password={Password};MultipleActiveResultSets=true;encrypt=false;";
     }
 }
-"@ | Set-Content "src/Api/DataBases/SQLServer/Models/DatabaseConnection.cs"
+"@ | Set-Content "src/Infrastructure/DataBases/SQLServer/Models/DatabaseConnection.cs"
 }
 if ($USE_MYSQL) {
-    $mySqlDependencyContainer | Set-Content "src/Api/DataBases/MySQL/DependencyContainer.cs"
-    New-Item -ItemType Directory -Path "src/Api/DataBases/MySQL/Models" -Force | Out-Null
+    $mySqlDependencyContainer | Set-Content "src/Infrastructure/DataBases/MySQL/DependencyContainer.cs"
+    New-Item -ItemType Directory -Path "src/Infrastructure/DataBases/MySQL/Models" -Force | Out-Null
     @"
 namespace $ProjectName.MySql.Models
 {
@@ -978,11 +978,11 @@ namespace $ProjectName.MySql.Models
         public string ConnectionString => `$"Server={Server};Port={Port};Database={Database};User Id={User};Password={Password};";
     }
 }
-"@ | Set-Content "src/Api/DataBases/MySQL/Models/DatabaseConnection.cs"
+"@ | Set-Content "src/Infrastructure/DataBases/MySQL/Models/DatabaseConnection.cs"
 }
 if ($USE_POSTGRES) {
-    $postgreSqlDependencyContainer | Set-Content "src/Api/DataBases/PostgreSQL/DependencyContainer.cs"
-    New-Item -ItemType Directory -Path "src/Api/DataBases/PostgreSQL/Models" -Force | Out-Null
+    $postgreSqlDependencyContainer | Set-Content "src/Infrastructure/DataBases/PostgreSQL/DependencyContainer.cs"
+    New-Item -ItemType Directory -Path "src/Infrastructure/DataBases/PostgreSQL/Models" -Force | Out-Null
     @"
 namespace $ProjectName.PostgreSql.Models
 {
@@ -998,11 +998,11 @@ namespace $ProjectName.PostgreSql.Models
         public string ConnectionString => `$"Host={Server};Port={Port};Database={Database};Username={User};Password={Password};";
     }
 }
-"@ | Set-Content "src/Api/DataBases/PostgreSQL/Models/DatabaseConnection.cs"
+"@ | Set-Content "src/Infrastructure/DataBases/PostgreSQL/Models/DatabaseConnection.cs"
 }
 if ($USE_ORACLE) {
-    $oracleDependencyContainer | Set-Content "src/Api/DataBases/Oracle/DependencyContainer.cs"
-    New-Item -ItemType Directory -Path "src/Api/DataBases/Oracle/Models" -Force | Out-Null
+    $oracleDependencyContainer | Set-Content "src/Infrastructure/DataBases/Oracle/DependencyContainer.cs"
+    New-Item -ItemType Directory -Path "src/Infrastructure/DataBases/Oracle/Models" -Force | Out-Null
     @"
 namespace $ProjectName.Oracle.Models
 {
@@ -1018,12 +1018,12 @@ namespace $ProjectName.Oracle.Models
         public string ConnectionString => `$"Data Source=(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST={Server})(PORT={Port}))(CONNECT_DATA=(SERVICE_NAME={Database})));User Id={User};Password={Password};";
     }
 }
-"@ | Set-Content "src/Api/DataBases/Oracle/Models/DatabaseConnection.cs"
+"@ | Set-Content "src/Infrastructure/DataBases/Oracle/Models/DatabaseConnection.cs"
 }
 if ($USE_MONGO) {
-    $mongoDbDependencyContainer | Set-Content "src/Api/DataBases/MongoDB/DependencyContainer.cs"
-    $mongoDbGlobalUsings | Set-Content "src/Api/DataBases/MongoDB/GlobalUsings.cs"
-    New-Item -ItemType Directory -Path "src/Api/DataBases/MongoDB/Models" -Force | Out-Null
+    $mongoDbDependencyContainer | Set-Content "src/Infrastructure/DataBases/MongoDB/DependencyContainer.cs"
+    $mongoDbGlobalUsings | Set-Content "src/Infrastructure/DataBases/MongoDB/GlobalUsings.cs"
+    New-Item -ItemType Directory -Path "src/Infrastructure/DataBases/MongoDB/Models" -Force | Out-Null
     @"
 namespace $ProjectName.MongoDb.Models
 {
@@ -1039,7 +1039,7 @@ namespace $ProjectName.MongoDb.Models
         public string ConnectionString => `$"mongodb://{User}:{Password}@{Server}:{Port}/{Database}";
     }
 }
-"@ | Set-Content "src/Api/DataBases/MongoDB/Models/DatabaseConnection.cs"
+"@ | Set-Content "src/Infrastructure/DataBases/MongoDB/Models/DatabaseConnection.cs"
 }
 
 # DependencyContainer class in RabbitMQ Project (opcional)
@@ -1065,8 +1065,8 @@ global using Microsoft.Extensions.DependencyInjection;
 "@
 
 if ($USE_RABBITMQ) {
-    $rabbitMqDependencyContainer | Set-Content "src/Api/Messaging/RabbitMQ/DependencyContainer.cs"
-    $rabbitMqGlobalUsings | Set-Content "src/Api/Messaging/RabbitMQ/GlobalUsings.cs"
+    $rabbitMqDependencyContainer | Set-Content "src/Infrastructure/Messaging/RabbitMQ/DependencyContainer.cs"
+    $rabbitMqGlobalUsings | Set-Content "src/Infrastructure/Messaging/RabbitMQ/GlobalUsings.cs"
 }
 
 # DependencyContainer class in WebApis Project (opcional)
@@ -1092,12 +1092,12 @@ global using Microsoft.Extensions.DependencyInjection;
 "@
 
 if ($USE_EXTERNAL_APIS) {
-    $webApisDependencyContainer | Set-Content "src/Infrastructure/WebApis/DependencyContainer.cs"
-    $webApisGlobalUsings | Set-Content "src/Infrastructure/WebApis/GlobalUsings.cs"
+    $webApisDependencyContainer | Set-Content "src/Api/WebApis/DependencyContainer.cs"
+    $webApisGlobalUsings | Set-Content "src/Api/WebApis/GlobalUsings.cs"
 }
 
 if ($USE_REDIS) {
-    New-Item -ItemType Directory -Path "src/Api/Redis/Options", "src/Application/Abstractions/Caching" -Force | Out-Null
+    New-Item -ItemType Directory -Path "src/Infrastructure/Redis/Options", "src/Application/Abstractions/Caching" -Force | Out-Null
 
     @"
 global using System.Linq.Expressions;
@@ -1108,7 +1108,7 @@ global using Microsoft.Extensions.Options;
 global using StackExchange.Redis;
 global using $ProjectName.Abstractions.Caching;
 global using $ProjectName.Redis.Options;
-"@ | Set-Content "src/Api/Redis/GlobalUsings.cs"
+"@ | Set-Content "src/Infrastructure/Redis/GlobalUsings.cs"
 
     @"
 namespace $ProjectName.Redis;
@@ -1131,7 +1131,7 @@ public static class DependencyContainer
         return services;
     }
 }
-"@ | Set-Content "src/Api/Redis/DependencyContainer.cs"
+"@ | Set-Content "src/Infrastructure/Redis/DependencyContainer.cs"
 
     @"
 namespace $ProjectName.Redis.Options;
@@ -1143,7 +1143,7 @@ public class RedisOptions
     public string Environment { get; set; }
     public int DiasCache { get; set; }
 }
-"@ | Set-Content "src/Api/Redis/Options/RedisOptions.cs"
+"@ | Set-Content "src/Infrastructure/Redis/Options/RedisOptions.cs"
 
     @"
 using System.Linq.Expressions;
@@ -1217,7 +1217,7 @@ internal class CacheGateway : ICacheGateway
     private string BuildKey(string key) => $"{RedisOptions.Value.Environment}|{key}";
 }
 '@
-    $redisCacheGateway.Replace('__PROJECT_NAME__', $ProjectName) | Set-Content "src/Api/Redis/CacheGateway.cs"
+    $redisCacheGateway.Replace('__PROJECT_NAME__', $ProjectName) | Set-Content "src/Infrastructure/Redis/CacheGateway.cs"
 
     $redisExpressionConditionExtractor = @'
 namespace __PROJECT_NAME__.Redis;
@@ -1411,7 +1411,7 @@ public class ExpressionConditionExtractor : ExpressionVisitor
     }
 }
 '@
-    $redisExpressionConditionExtractor.Replace('__PROJECT_NAME__', $ProjectName) | Set-Content "src/Api/Redis/ExpressionConditionExtractor.cs"
+    $redisExpressionConditionExtractor.Replace('__PROJECT_NAME__', $ProjectName) | Set-Content "src/Infrastructure/Redis/ExpressionConditionExtractor.cs"
 }
 
 # Azure Key Vault project (opcional)
@@ -1578,15 +1578,15 @@ namespace $ProjectName.AzureKeyVault.Providers
 "@
 
 if ($USE_KEYVAULT) {
-    New-Item -ItemType Directory -Path "src/Api/AzureKeyVault/Models" -Force | Out-Null
-    New-Item -ItemType Directory -Path "src/Api/AzureKeyVault/Options" -Force | Out-Null
-    New-Item -ItemType Directory -Path "src/Api/AzureKeyVault/Providers" -Force | Out-Null
-    "" | Set-Content "src/Api/AzureKeyVault/Models/.gitkeep"
-    $azureKeyVaultDependencyContainer | Set-Content "src/Api/AzureKeyVault/DependencyContainer.cs"
-    $azureKeyVaultGlobalUsings | Set-Content "src/Api/AzureKeyVault/GlobalUsings.cs"
-    $azureKeyVaultOptions | Set-Content "src/Api/AzureKeyVault/Options/KeyVaultOptions.cs"
-    $azureKeyVaultSecretProviderInterface | Set-Content "src/Api/AzureKeyVault/Providers/IKeyVaultSecretProvider.cs"
-    $azureKeyVaultSecretProvider | Set-Content "src/Api/AzureKeyVault/Providers/KeyVaultSecretProvider.cs"
+    New-Item -ItemType Directory -Path "src/Infrastructure/AzureKeyVault/Models" -Force | Out-Null
+    New-Item -ItemType Directory -Path "src/Infrastructure/AzureKeyVault/Options" -Force | Out-Null
+    New-Item -ItemType Directory -Path "src/Infrastructure/AzureKeyVault/Providers" -Force | Out-Null
+    "" | Set-Content "src/Infrastructure/AzureKeyVault/Models/.gitkeep"
+    $azureKeyVaultDependencyContainer | Set-Content "src/Infrastructure/AzureKeyVault/DependencyContainer.cs"
+    $azureKeyVaultGlobalUsings | Set-Content "src/Infrastructure/AzureKeyVault/GlobalUsings.cs"
+    $azureKeyVaultOptions | Set-Content "src/Infrastructure/AzureKeyVault/Options/KeyVaultOptions.cs"
+    $azureKeyVaultSecretProviderInterface | Set-Content "src/Infrastructure/AzureKeyVault/Providers/IKeyVaultSecretProvider.cs"
+    $azureKeyVaultSecretProvider | Set-Content "src/Infrastructure/AzureKeyVault/Providers/KeyVaultSecretProvider.cs"
 }
 
 # DependencyContainer class in IoC Project
@@ -1610,7 +1610,7 @@ namespace $ProjectName.IoC
         }
     }
 }
-"@ | Set-Content "src/Api/IoC/DependencyContainer.cs"
+"@ | Set-Content "src/Infrastructure/IoC/DependencyContainer.cs"
 
 # GlobalUsings
 
@@ -1650,16 +1650,16 @@ global using $ProjectName.SqlServer.Models;
 $(if($USE_KEYVAULT){"global using $ProjectName.AzureKeyVault.Providers;"})
 
 "@
-    $sqlServerGlobalUsings | Set-Content "src/Api/DataBases/SQLServer/GlobalUsings.cs"
+    $sqlServerGlobalUsings | Set-Content "src/Infrastructure/DataBases/SQLServer/GlobalUsings.cs"
 }
 if ($USE_MYSQL) {
-    $dbGlobalUsings.Replace('__MODELS_NAMESPACE__', "$ProjectName.MySql.Models") | Set-Content "src/Api/DataBases/MySQL/GlobalUsings.cs"
+    $dbGlobalUsings.Replace('__MODELS_NAMESPACE__', "$ProjectName.MySql.Models") | Set-Content "src/Infrastructure/DataBases/MySQL/GlobalUsings.cs"
 }
 if ($USE_POSTGRES) {
-    $dbGlobalUsings.Replace('__MODELS_NAMESPACE__', "$ProjectName.PostgreSql.Models") | Set-Content "src/Api/DataBases/PostgreSQL/GlobalUsings.cs"
+    $dbGlobalUsings.Replace('__MODELS_NAMESPACE__', "$ProjectName.PostgreSql.Models") | Set-Content "src/Infrastructure/DataBases/PostgreSQL/GlobalUsings.cs"
 }
 if ($USE_ORACLE) {
-    $dbGlobalUsings.Replace('__MODELS_NAMESPACE__', "$ProjectName.Oracle.Models") | Set-Content "src/Api/DataBases/Oracle/GlobalUsings.cs"
+    $dbGlobalUsings.Replace('__MODELS_NAMESPACE__', "$ProjectName.Oracle.Models") | Set-Content "src/Infrastructure/DataBases/Oracle/GlobalUsings.cs"
 }
 
 # GlobalUsings class in IoC Project
@@ -1685,7 +1685,7 @@ $(if($USE_REDIS){"global using $ProjectName.Redis;"})
 $(if($USE_REDIS){"global using $ProjectName.Redis.Options;"})
 
 "@
-$iocGlobalUsings | Set-Content "src/Api/IoC/GlobalUsings.cs"
+$iocGlobalUsings | Set-Content "src/Infrastructure/IoC/GlobalUsings.cs"
 
 # GlobalUsings Abstractions
 @"
@@ -1702,7 +1702,7 @@ $controllersGlobalUsings = @"
 global using Microsoft.AspNetCore.Mvc;
 global using Microsoft.AspNetCore.Http;
 "@
-$controllersGlobalUsings | Set-Content "src/Infrastructure/Controllers/GlobalUsings.cs"
+$controllersGlobalUsings | Set-Content "src/Api/Controllers/GlobalUsings.cs"
 
 # GlobalUsings Entities
 $domainGlobalUsings = @"
@@ -1710,7 +1710,7 @@ $domainGlobalUsings = @"
 $domainGlobalUsings | Set-Content "src/Domain/GlobalUsings.cs"
 
 # Options classes in IoC
-New-Item -ItemType Directory -Path "src/Api/IoC/Options" -Force | Out-Null
+New-Item -ItemType Directory -Path "src/Infrastructure/IoC/Options" -Force | Out-Null
 
 # EnvironmentOptions class in IoC
 $environmentOptions = @"
@@ -1723,7 +1723,7 @@ namespace $ProjectName.IoC.Options
     }
 }
 "@
-$environmentOptions | Set-Content "src/Api/IoC/Options/EnvironmentOptions.cs"
+$environmentOptions | Set-Content "src/Infrastructure/IoC/Options/EnvironmentOptions.cs"
 
 # GlobalUsings Api
 $apiGlobalUsings = @"
@@ -1741,7 +1741,7 @@ global using $ProjectName.IoC.Options;
 global using System;
 
 "@
-$apiGlobalUsings | Set-Content "src/Api/WebApi/GlobalUsings.cs"
+$apiGlobalUsings | Set-Content "src/WebApi/GlobalUsings.cs"
 
 # GlobalUsings Tests
 @"
@@ -1772,7 +1772,7 @@ namespace $ProjectName.WebApi.Configurations
         }
     }
 }
-"@ | Set-Content "src/Api/WebApi/Configurations/MiddlewaresConfiguration.cs"
+"@ | Set-Content "src/WebApi/Configurations/MiddlewaresConfiguration.cs"
 @"
 namespace $ProjectName.WebApi.Configurations
 {
@@ -1807,7 +1807,7 @@ namespace $ProjectName.WebApi.Configurations
         }
     }
 }
-"@ | Set-Content "src/Api/WebApi/Configurations/ServicesConfiguration.cs"
+"@ | Set-Content "src/WebApi/Configurations/ServicesConfiguration.cs"
 
 @"
 namespace $ProjectName.WebApi.Middleware
@@ -1867,7 +1867,7 @@ namespace $ProjectName.WebApi.Middleware
         }
     }
 }
-"@ | Set-Content "src/Api/WebApi/Middleware/ErrorHandlerMiddleware.cs"
+"@ | Set-Content "src/WebApi/Middleware/ErrorHandlerMiddleware.cs"
 
 # Minimal API starter
 @"
@@ -1875,7 +1875,7 @@ WebApplication.CreateBuilder(args)
     .ConfigureWebApiServices()
     .ConfigureWebApiMiddlewares()
     .Run();
-"@ | Set-Content "src/Api/WebApi/Program.cs"
+"@ | Set-Content "src/WebApi/Program.cs"
 
 # Dockerfile
 @"
@@ -1890,33 +1890,33 @@ ARG Configuration=Release
 WORKDIR /src
 
 # Copy project files
-COPY src/Api/WebApi/$ProjectName.WebApi.csproj src/Api/WebApi/
+COPY src/WebApi/$ProjectName.WebApi.csproj src/WebApi/
 COPY src/Application/Abstractions/$ProjectName.Abstractions.csproj src/Application/Abstractions/
 COPY src/Application/Commands/$ProjectName.Commands.csproj src/Application/Commands/
-COPY src/Infrastructure/Controllers/$ProjectName.Controllers.csproj src/Infrastructure/Controllers/
+COPY src/Api/Controllers/$ProjectName.Controllers.csproj src/Api/Controllers/
 COPY src/Domain/$ProjectName.Entities.csproj src/Domain/
-$(if($USE_SQLSERVER){"COPY src/Api/DataBases/SQLServer/$ProjectName.SqlServer.csproj src/Api/DataBases/SQLServer/"})
-$(if($USE_MYSQL){"COPY src/Api/DataBases/MySQL/$ProjectName.MySql.csproj src/Api/DataBases/MySQL/"})
-$(if($USE_POSTGRES){"COPY src/Api/DataBases/PostgreSQL/$ProjectName.PostgreSql.csproj src/Api/DataBases/PostgreSQL/"})
-$(if($USE_ORACLE){"COPY src/Api/DataBases/Oracle/$ProjectName.Oracle.csproj src/Api/DataBases/Oracle/"})
-$(if($USE_MONGO){"COPY src/Api/DataBases/MongoDB/$ProjectName.MongoDb.csproj src/Api/DataBases/MongoDB/"})
-COPY src/Api/IoC/$ProjectName.IoC.csproj src/Api/IoC/
+$(if($USE_SQLSERVER){"COPY src/Infrastructure/DataBases/SQLServer/$ProjectName.SqlServer.csproj src/Infrastructure/DataBases/SQLServer/"})
+$(if($USE_MYSQL){"COPY src/Infrastructure/DataBases/MySQL/$ProjectName.MySql.csproj src/Infrastructure/DataBases/MySQL/"})
+$(if($USE_POSTGRES){"COPY src/Infrastructure/DataBases/PostgreSQL/$ProjectName.PostgreSql.csproj src/Infrastructure/DataBases/PostgreSQL/"})
+$(if($USE_ORACLE){"COPY src/Infrastructure/DataBases/Oracle/$ProjectName.Oracle.csproj src/Infrastructure/DataBases/Oracle/"})
+$(if($USE_MONGO){"COPY src/Infrastructure/DataBases/MongoDB/$ProjectName.MongoDb.csproj src/Infrastructure/DataBases/MongoDB/"})
+COPY src/Infrastructure/IoC/$ProjectName.IoC.csproj src/Infrastructure/IoC/
 COPY src/Application/Models/$ProjectName.Models.csproj src/Application/Models/
 COPY src/Application/Queries/$ProjectName.Queries.csproj src/Application/Queries/
 COPY src/Application/Validators/$ProjectName.Validators.csproj src/Application/Validators/
-$(if($USE_RABBITMQ){"COPY src/Api/Messaging/RabbitMQ/$ProjectName.RabbitMQ.csproj src/Api/Messaging/RabbitMQ/"})
-$(if($USE_EXTERNAL_APIS){"COPY src/Infrastructure/WebApis/$ProjectName.WebApis.csproj src/Infrastructure/WebApis/"})
-$(if($USE_REDIS){"COPY src/Api/Redis/$ProjectName.Redis.csproj src/Api/Redis/"})
-$(if($USE_KEYVAULT){"COPY src/Api/AzureKeyVault/$ProjectName.AzureKeyVault.csproj src/Api/AzureKeyVault/"})
+$(if($USE_RABBITMQ){"COPY src/Infrastructure/Messaging/RabbitMQ/$ProjectName.RabbitMQ.csproj src/Infrastructure/Messaging/RabbitMQ/"})
+$(if($USE_EXTERNAL_APIS){"COPY src/Api/WebApis/$ProjectName.WebApis.csproj src/Api/WebApis/"})
+$(if($USE_REDIS){"COPY src/Infrastructure/Redis/$ProjectName.Redis.csproj src/Infrastructure/Redis/"})
+$(if($USE_KEYVAULT){"COPY src/Infrastructure/AzureKeyVault/$ProjectName.AzureKeyVault.csproj src/Infrastructure/AzureKeyVault/"})
 
 # Restore dependencies
-RUN dotnet restore src/Api/WebApi/$ProjectName.WebApi.csproj
+RUN dotnet restore src/WebApi/$ProjectName.WebApi.csproj
 
 # Copy all source code
 COPY . .
 
 # Build project
-WORKDIR /src/src/Api/WebApi
+WORKDIR /src/src/WebApi
 RUN dotnet build $ProjectName.WebApi.csproj -c `${Configuration} -o /app/build
 
 # Publish stage
@@ -1931,11 +1931,11 @@ COPY --from=publish /app/publish .
 ENTRYPOINT ["dotnet", "$ProjectName.WebApi.dll"]
 
 # Helper commands:
-# docker build -f src/Api/WebApi/Dockerfile -t "$($ProjectName.ToLower())-api:latest" .
+# docker build -f src/WebApi/Dockerfile -t "$($ProjectName.ToLower())-api:latest" .
 # docker container rm -f "$($ProjectName.ToLower())-api"
 # docker run -d --name "$($ProjectName.ToLower())-api" -p $($DockerPort1):8080 "$($ProjectName.ToLower())-api:latest"
 
-"@ | Set-Content "src/Api/WebApi/Dockerfile"
+"@ | Set-Content "src/WebApi/Dockerfile"
 
 # azure-pipelines.yml
 @'
@@ -1957,16 +1957,16 @@ steps:
         runOptions: inline
         inline: |
             cd /var/www/__PROJECT_DIR__/__PROJECT_NAME__
-            chmod +x src/Api/WebApi/deploy.sh
-            ./src/Api/WebApi/deploy.sh
+            chmod +x src/WebApi/deploy.sh
+            ./src/WebApi/deploy.sh
         failOnStdErr: false
-'@ | Set-Content "src/Api/WebApi/azure-pipelines.yml"
+'@ | Set-Content "src/WebApi/azure-pipelines.yml"
 
 $projectDirName = "api-$($ProjectName.ToLower())"
 $projectSlug = $ProjectName.ToLower().Replace('.', '-').Replace('_', '-')
-$azurePipelinesContent = Get-Content -Raw "src/Api/WebApi/azure-pipelines.yml"
+$azurePipelinesContent = Get-Content -Raw "src/WebApi/azure-pipelines.yml"
 $azurePipelinesContent = $azurePipelinesContent.Replace("__PROJECT_DIR__", $projectDirName).Replace("__PROJECT_NAME__", $ProjectName)
-$azurePipelinesContent | Set-Content "src/Api/WebApi/azure-pipelines.yml"
+$azurePipelinesContent | Set-Content "src/WebApi/azure-pipelines.yml"
 
 # deploy.sh
 $deployScript = @'
@@ -2019,17 +2019,17 @@ echo "Deploy finalizado correctamente"
 echo "====================================="
 '@
 
-$deployDir = Split-Path "src/Api/WebApi/deploy.sh" -Parent
+$deployDir = Split-Path "src/WebApi/deploy.sh" -Parent
 if (-not (Test-Path $deployDir)) {
     New-Item -ItemType Directory -Path $deployDir -Force | Out-Null
 }
-$deployScript | Set-Content "src/Api/WebApi/deploy.sh"
+$deployScript | Set-Content "src/WebApi/deploy.sh"
 
-if (Test-Path "src/Api/WebApi/deploy.sh") {
-    $deployScriptContent = Get-Content -Raw "src/Api/WebApi/deploy.sh"
+if (Test-Path "src/WebApi/deploy.sh") {
+    $deployScriptContent = Get-Content -Raw "src/WebApi/deploy.sh"
     if ($deployScriptContent) {
         $deployScriptContent = $deployScriptContent.Replace("__PROJECT_DIR__", $projectDirName).Replace("__PROJECT_NAME__", $ProjectName).Replace("__PROJECT_SLUG__", $projectSlug).Replace("__DOCKER_PORT_1__", "$DockerPort1").Replace("__DOCKER_PORT_2__", "$DockerPort2").Replace("__DOCKER_PORT_3__", "$DockerPort3").Replace("__DOCKER_PORT_4__", "$DockerPort4")
-        $deployScriptContent | Set-Content "src/Api/WebApi/deploy.sh"
+        $deployScriptContent | Set-Content "src/WebApi/deploy.sh"
     }
 }
 
@@ -2153,7 +2153,7 @@ Cuando la aplicación consuma APIs externas o servicios web, usa
 `IHttpClientFactory` en lugar de crear instancias de `HttpClient` a mano.
 Registra el factory en la composición raíz con `services.AddHttpClient()`
 y utilízalo únicamente dentro de los gateways de Adapters
-(`src/Infrastructure/WebApis`).
+(`src/Api/WebApis`).
 
 Ventajas:
 
@@ -2218,11 +2218,11 @@ Nunca al revés:
 Ejemplo: crear un pedido necesita persistirlo en base de datos.
 
 1. `Domain/Interfaces/Orders/IOrderRepository.cs` define el puerto.
-2. `Api/DataBases/SQLServer/Orders/OrderRepository.cs` implementa el puerto.
+2. `Infrastructure/DataBases/SQLServer/Orders/OrderRepository.cs` implementa el puerto.
 3. `Application/Commands/Orders/CreateOrder/CreateOrderUseCase.cs` depende
    de `IOrderRepository`.
-4. `Api/IoC/DependencyContainer.cs` registra la implementación.
-5. `Infrastructure/Controllers/Orders/OrdersController.cs` expone el endpoint.
+4. `Infrastructure/IoC/DependencyContainer.cs` registra la implementación.
+5. `Api/Controllers/Orders/OrdersController.cs` expone el endpoint.
 
 ### Cuándo usar `Query`/`Command` vs tipos primitivos
 
@@ -2323,10 +2323,10 @@ src
 │   │   └── OrderDto.cs
 │   └── Validators/Orders/
 │       └── CreateOrderValidator.cs
-├── Infrastructure
+├── Api
 │   └── Controllers/Orders/
 │       └── OrdersController.cs
-└── Api
+└── Infrastructure
     └── DataBases/SQLServer/Orders/
         └── OrderRepository.cs
 
@@ -2342,20 +2342,21 @@ los archivos de una feature, la organización está mal.
 
 - **Domain** → el núcleo: entidades y contratos (puertos).
 - **Application** → casos de uso (commands, queries, use cases, DTOs, validadores).
-- **Infrastructure** → adaptadores de interfaz (controllers, gateways de APIs externas).
-- **Api** → detalles técnicos (persistencia, mensajería, host web, IoC).
+- **Api** → adaptadores de interfaz (controllers, gateways de APIs externas).
+- **Infrastructure** → detalles técnicos (persistencia, mensajería, Redis, KeyVault, IoC).
+- **WebApi** → host web (ASP.NET Core Web API).
 - **Tests** → organizados también por feature, validando use cases y reglas.
 
 ## ✅ Buenas prácticas
 
 - **Mantener independencia por feature**: cada carpeta de `Orders`, `Customers`, etc. debe contener todo lo necesario para esa funcionalidad.
 - **Puertos en el núcleo**: contratos de negocio en Domain/Interfaces;
-    contratos de aplicación en Application/Abstractions, nunca en Infrastructure ni Api.
+    contratos de aplicación en Application/Abstractions, nunca en Api ni Infrastructure.
 - **Casos de uso en Application**: orquestan lógica de negocio usando puertos.
-- **Adaptadores en Infrastructure**: implementan los puertos hacia el exterior
+- **Adaptadores en Api**: implementan los puertos hacia el exterior
   (`OrdersController`, `OrderGateway`).
-- **Persistencia en Api**: los repositorios (`OrderRepository`)
-  viven junto a su tecnología (EF Core, Dapper) en `Api/DataBases`.
+- **Persistencia en Infrastructure**: los repositorios (`OrderRepository`)
+  viven junto a su tecnología (EF Core, Dapper) en `Infrastructure/DataBases`.
 - **APIs externas con `IHttpClientFactory`**: los gateways HTTP deben
   usar `IHttpClientFactory` registrado mediante `AddHttpClient()`; nunca
   crees instancias de `HttpClient` manualmente.
@@ -2384,14 +2385,10 @@ los archivos de una feature, la organización está mal.
       /Queries                         Consultas (read side)
       /Models                          DTOs
       /Validators                      Reglas de validación
-    /Infrastructure                    Interface Adapters
+    /Api                               Interface Adapters
       /Controllers                     Controladores HTTP
       /WebApis                         Gateways hacia APIs externas (opcional)
-    /Api                               Frameworks & Drivers
-      /WebApi                          ASP.NET Core Web API host
-        /Configurations
-        /Middleware
-        /Properties
+    /Infrastructure                    Frameworks & Drivers
       /IoC                             Composición de dependencias
       /DataBases                       Persistencia (EF Core, repositorios)
         /SQLServer                     Implementación SQL Server
@@ -2403,6 +2400,10 @@ los archivos de una feature, la organización está mal.
       /Messaging/RabbitMQ              Mensajería (opcional)
       /Redis                           Caché distribuida (opcional)
       /AzureKeyVault                   Secretos (opcional)
+    /WebApi                            ASP.NET Core Web API host
+      /Configurations
+      /Middleware
+      /Properties
   /tests
     /UnitTests
   /documentation
@@ -2418,11 +2419,11 @@ Referencias entre proyectos:
 | Abstractions    | Entities, Models                   |
 | Commands/Queries | Entities, Abstractions, Models    |
 | Validators      | Entities, Commands, Models         |
-| Controllers     | UseCases (Commands, Queries, Models, Abstractions) |
-| WebApis, DataBases, Messaging, Redis, KeyVault | Entities, Abstractions |
-| IoC             | UseCases, Adapters, Frameworks     |
-| WebApi (host)   | IoC (Controllers transitivo)       |
-| UnitTests       | Entities, UseCases, Validators     |
+| Controllers     | Application (Commands, Queries, Models, Abstractions) |
+| WebApis, DataBases, Messaging, Redis, KeyVault | Domain, Abstractions |
+| IoC             | Application, Api, Infrastructure     |
+| WebApi (host)   | Infrastructure/IoC (Controllers transitivo)       |
+| UnitTests       | Domain, Application, Validators     |
 
 ---
 
@@ -2432,25 +2433,25 @@ Referencias entre proyectos:
 Cliente HTTP
    │
    ▼
-Api/WebApi               (routing, middlewares, swagger)
+WebApi                          (routing, middlewares, swagger)
    │
    ▼
-Infrastructure/Controllers            (endpoint que expone el caso de uso)
+Api/Controllers                 (endpoint que expone el caso de uso)
    │
    ▼
-Application/Commands o Queries     (caso de uso)
+Application/Commands o Queries  (caso de uso)
    │
    ▼
-Application/Validators             (valida entrada)
+Application/Validators          (valida entrada)
    │
    ▼
 Domain/Interfaces o Application/Abstractions (puerto)
    │
    ▼
-Api/DataBases            (EF Core, repositorios)
+Infrastructure/DataBases        (EF Core, repositorios)
    │
    ▼
-Entities                        (reglas de negocio)
+Domain                          (reglas de negocio)
 ```
 
 Reglas prácticas:
@@ -2463,7 +2464,7 @@ Reglas prácticas:
   devuelven el resultado mínimo necesario.
 - Los **Queries** solo leen; nunca mutan estado.
 - Los **Validators** no acceden a la base de datos.
-- **Adapters** y **Frameworks** son las únicas capas que hablan con la BD,
+- **Api** e **Infrastructure** son las únicas capas que hablan con la BD,
   APIs externas, colas o caché.
 - El flujo de retorno mapea entidades a DTOs (`Application/Models`) antes
   de salir por el Controller.
@@ -2489,15 +2490,15 @@ Sigue estos pasos para mantener el orden de capas y Vertical Slice:
    - `Application/Validators/{Feature}/{Action}Validator.cs`
    - `Application/Models/{Feature}/{Entity}Dto.cs`
 
-3. **Adapters:** crea el endpoint o gateway.
-   - `Infrastructure/Controllers/{Feature}/{Feature}sController.cs`
-   - `Infrastructure/WebApis/{Feature}/{Feature}WebApi.cs` (si consume una API externa)
+3. **Api:** crea el endpoint o gateway.
+   - `Api/Controllers/{Feature}/{Feature}sController.cs`
+   - `Api/WebApis/{Feature}/{Feature}WebApi.cs` (si consume una API externa)
 
-4. **Frameworks:** implementa el puerto de persistencia.
-   - `Api/DataBases/{Provider}/{Feature}/{Entity}Repository.cs`
+4. **Infrastructure:** implementa el puerto de persistencia.
+   - `Infrastructure/DataBases/{Provider}/{Feature}/{Entity}Repository.cs`
 
 5. **IoC:** registra la implementación si la inyección automática no la
-   encuentra (`Api/IoC/DependencyContainer.cs`).
+   encuentra (`Infrastructure/IoC/DependencyContainer.cs`).
 
 6. **Tests:** prueba el use case y el validator sin levantar la API ni la
    base de datos real.
@@ -2512,8 +2513,8 @@ Sigue estos pasos para mantener el orden de capas y Vertical Slice:
 - ❌ Lógica de negocio en controladores o endpoints.
 - ❌ Usar `DbContext`, `SqlConnection` o instanciar `HttpClient`
   directamente dentro de use cases; usa `IHttpClientFactory` desde
-  gateways de Adapters o implementaciones en Frameworks.
-- ❌ Definir interfaces de repositorios en Adapters o Frameworks.
+  gateways de Api o implementaciones en Infrastructure.
+- ❌ Definir interfaces de repositorios en Api o Infrastructure.
 - ❌ Exponer entidades de dominio directamente como respuesta HTTP.
 - ❌ Crear carpetas genéricas grandes como `Services/`, `Models/`,
   `Helpers/` fuera de una feature.
@@ -2645,8 +2646,9 @@ Para más detalles, consulta [architecture-guide.md](architecture-guide.md).
 src/
 ├── Domain/                     # Reglas de negocio de empresa (capa central)
 ├── Application/                # Reglas de aplicación (Commands, Queries, Validators, Models, Abstractions)
-├── Infrastructure/             # Controllers y gateways de APIs externas
-└── Api/                        # WebApi host, DataBases, Messaging, Redis, KeyVault, IoC
+├── Api/                        # Controllers y gateways de APIs externas
+├── Infrastructure/             # IoC, DataBases, Messaging, Redis, KeyVault
+└── WebApi/                     # ASP.NET Core Web API host
 ```
 
 ## Configuración
@@ -2660,7 +2662,7 @@ Edita los archivos `appsettings.json` para configurar:
 ## Ejecutar
 
 ```bash
-dotnet run --project src/Api/WebApi
+dotnet run --project src/WebApi
 ```
 
 ## Tests
