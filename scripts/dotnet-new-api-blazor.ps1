@@ -212,7 +212,7 @@ if ($USE_KEYVAULT) {
 # FRONTEND
 if ($USE_FRONTEND) {
     New-Item -ItemType Directory -Path "$frontendRoot" -Force | Out-Null
-    dotnet new blazorwasm -n "$ProjectName.Frontend" -o "$frontendRoot/Blazor" --interactivity Auto
+    dotnet new blazorwasm -n "$ProjectName.Frontend" -o "$frontendRoot/Blazor"
 }
 
 # Tests (xUnit.net v3)
