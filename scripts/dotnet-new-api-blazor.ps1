@@ -213,6 +213,14 @@ if ($USE_KEYVAULT) {
 if ($USE_FRONTEND) {
     New-Item -ItemType Directory -Path "$frontendRoot" -Force | Out-Null
     dotnet new blazorwasm -n "$ProjectName.Frontend" -o "$frontendRoot/Blazor"
+
+    # Estructura de capas del frontend (Clean/Hexagonal)
+    New-Item -ItemType Directory -Path "$frontendRoot/Blazor/Application/Viewmodels" -Force | Out-Null
+    New-Item -ItemType Directory -Path "$frontendRoot/Blazor/Infrastructure/WebApis" -Force | Out-Null
+    New-Item -ItemType Directory -Path "$frontendRoot/Blazor/Presentation/Views/Clients/Web/Mobile" -Force | Out-Null
+    "" | Set-Content "$frontendRoot/Blazor/Application/Viewmodels/.gitkeep"
+    "" | Set-Content "$frontendRoot/Blazor/Infrastructure/WebApis/.gitkeep"
+    "" | Set-Content "$frontendRoot/Blazor/Presentation/Views/Clients/Web/Mobile/.gitkeep"
 }
 
 # Tests (xUnit.net v3)
@@ -1881,6 +1889,15 @@ Esta plantilla sigue **Clean Architecture** (Robert C. Martin,
       /WebApis                  # Gateways a APIs externas (opcional)
   /Frontend                     # Frontend Blazor WebAssembly (opcional)
     /Blazor                     # Proyecto Blazor WebAssembly
+      /Application
+        /Viewmodels
+      /Infrastructure
+        /WebApis
+      /Presentation
+        /Views
+          /Clients
+            /Web
+              /Mobile
 /tests
   /UnitTests
 /documentation
@@ -2084,6 +2101,15 @@ src/
 │   └── Infrastructure/         # IoC, DataBases, Messaging, Redis, KeyVault
 └── Frontend/                   # Frontend Blazor (opcional)
     └── Blazor/
+        ├── Application/
+        │   └── Viewmodels/
+        ├── Infrastructure/
+        │   └── WebApis/
+        └── Presentation/
+            └── Views/
+                └── Clients/
+                    └── Web/
+                        └── Mobile/
 ```
 
 ## Configuración
