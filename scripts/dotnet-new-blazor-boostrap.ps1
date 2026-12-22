@@ -67,10 +67,10 @@ New-Item -ItemType Directory -Path "tests" -Force | Out-Null
 dotnet new sln -n "$ProjectName"
 
 Write-Host "Creating Blazor Web Assembly project..." -ForegroundColor Yellow
-dotnet new blazorwasm -n "$ProjectName.Web" -o "src/Web/Client" --no-https
+dotnet new blazorwasm -n "$ProjectName.Web" -o "src/Presentation/Client" --no-https
 
 Write-Host "Writing launchSettings.json with deterministic port ($HttpPort)..." -ForegroundColor Yellow
-New-Item -ItemType Directory -Path "src/Web/Client/Properties" -Force | Out-Null
+New-Item -ItemType Directory -Path "src/Presentation/Client/Properties" -Force | Out-Null
 @"
 {
   "`$schema": "https://json.schemastore.org/launchsettings.json",
@@ -86,10 +86,10 @@ New-Item -ItemType Directory -Path "src/Web/Client/Properties" -Force | Out-Null
     }
   }
 }
-"@ | Set-Content "src/Web/Client/Properties/launchSettings.json"
+"@ | Set-Content "src/Presentation/Client/Properties/launchSettings.json"
 
 Write-Host "Removing Shared folder from Client..." -ForegroundColor Yellow
-Remove-Item "src/Web/Client/Shared" -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item "src/Presentation/Client/Shared" -Recurse -Force -ErrorAction SilentlyContinue
 
 Write-Host "Creating Class Library (Entities)..." -ForegroundColor Yellow
 dotnet new classlib -n "$ProjectName.Entities" -o "src/Domain"
@@ -104,13 +104,13 @@ Write-Host "Creating Class Library (WebApi - Adapters)..." -ForegroundColor Yell
 dotnet new classlib -n "$ProjectName.WebApi" -o "src/Infrastructure/WebApi"
 
 Write-Host "Creating Class Library (IoC - Frameworks)..." -ForegroundColor Yellow
-dotnet new classlib -n "$ProjectName.IoC" -o "src/Web/IoC"
+dotnet new classlib -n "$ProjectName.IoC" -o "src/Presentation/IoC"
 
 Write-Host "Creating Class Library (Validators - UseCases)..." -ForegroundColor Yellow
 dotnet new classlib -n "$ProjectName.Validators" -o "src/Application/Validators"
 
 Write-Host "Creating Class Library (Views - Frameworks)..." -ForegroundColor Yellow
-dotnet new razorclasslib -n "$ProjectName.Views" -o "src/Web/Views"
+dotnet new razorclasslib -n "$ProjectName.Views" -o "src/Presentation/Views"
 
 Write-Host "Creating Unit Tests project (xUnit v3)..." -ForegroundColor Yellow
 # Asegurar que la plantilla xunit3 esté disponible (paquete xunit.v3.templates)
@@ -145,20 +145,6 @@ if (-not $defaultTfm) {
         $defaultTfm = 'net10.0'
     }
 }
-
-# La plantilla xunit3 no admite TFMs futuros (p. ej. net11.0). Clampeamos al mayor
-# TFM soportado <= al detectado; si el detectado es inferior al minimo, usamos net8.0.
-$supportedTfms = @('net10.0', 'net9.0', 'net8.0')
-$chosenTfm = $supportedTfms[-1]
-$cv = [version]($defaultTfm -replace '^net', '')
-foreach ($tfm in $supportedTfms) {
-    $v = [version]($tfm -replace '^net', '')
-    if ($v -le $cv) {
-        $chosenTfm = $tfm
-        break
-    }
-}
-$defaultTfm = $chosenTfm
 Write-Host "Using target framework: $defaultTfm" -ForegroundColor Yellow
 
 dotnet new xunit3 -n "$ProjectName.UnitTests" -o "tests/UnitTests" -f $defaultTfm
@@ -183,19 +169,19 @@ Write-Host "Removing default Class1.cs files..." -ForegroundColor Yellow
 Remove-Item "src/Domain/Class1.cs" -Force -ErrorAction SilentlyContinue
 Remove-Item "src/Infrastructure/ViewModels/Class1.cs" -Force -ErrorAction SilentlyContinue
 Remove-Item "src/Infrastructure/WebApi/Class1.cs" -Force -ErrorAction SilentlyContinue
-Remove-Item "src/Web/IoC/Class1.cs" -Force -ErrorAction SilentlyContinue
+Remove-Item "src/Presentation/IoC/Class1.cs" -Force -ErrorAction SilentlyContinue
 Remove-Item "src/Application/Validators/Class1.cs" -Force -ErrorAction SilentlyContinue
-Remove-Item "src/Web/Views/Component1.razor" -Force -ErrorAction SilentlyContinue
-Remove-Item "src/Web/Views/Component1.razor.css" -Force -ErrorAction SilentlyContinue
-Remove-Item "src/Web/Views/ExampleJsInterop.cs" -Force -ErrorAction SilentlyContinue
-Remove-Item "src/Web/Client/App.razor" -Force -ErrorAction SilentlyContinue
+Remove-Item "src/Presentation/Views/Component1.razor" -Force -ErrorAction SilentlyContinue
+Remove-Item "src/Presentation/Views/Component1.razor.css" -Force -ErrorAction SilentlyContinue
+Remove-Item "src/Presentation/Views/ExampleJsInterop.cs" -Force -ErrorAction SilentlyContinue
+Remove-Item "src/Presentation/Client/App.razor" -Force -ErrorAction SilentlyContinue
 Remove-Item "tests/UnitTests/Class1.cs" -Force -ErrorAction SilentlyContinue
 Remove-Item "tests/UnitTests/UnitTest1.cs" -Force -ErrorAction SilentlyContinue
 
-Remove-Item -Path "src/Web/Client/Layout" -Recurse -Force -ErrorAction SilentlyContinue
-Remove-Item -Path "src/Web/Client/Pages" -Recurse -Force -ErrorAction SilentlyContinue
-Remove-Item -Path "src/Web/Client/wwwroot/sample-data" -Recurse -Force -ErrorAction SilentlyContinue
-Remove-Item -Path "src/Web/Client/wwwroot/lib/bootstrap" -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item -Path "src/Presentation/Client/Layout" -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item -Path "src/Presentation/Client/Pages" -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item -Path "src/Presentation/Client/wwwroot/sample-data" -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item -Path "src/Presentation/Client/wwwroot/lib/bootstrap" -Recurse -Force -ErrorAction SilentlyContinue
 
 # Remove <Nullable>enable</Nullable> from every generated .csproj
 Get-ChildItem -Path 'src','tests' -Recurse -Filter *.csproj | ForEach-Object {
@@ -213,15 +199,15 @@ New-Item -ItemType Directory -Path "src/Domain/Enums" -Force | Out-Null
 "" | Set-Content "src/Domain/Entities/.gitkeep"
 "" | Set-Content "src/Domain/ValueObjects/.gitkeep"
 "" | Set-Content "src/Domain/Enums/.gitkeep"
-New-Item -ItemType Directory -Path "src/Web/Views/Layout" -Force | Out-Null
-New-Item -ItemType Directory -Path "src/Web/Views/Pages" -Force | Out-Null
-New-Item -ItemType Directory -Path "src/Web/Views/Shared/Components" -Force | Out-Null
-New-Item -ItemType Directory -Path "src/Web/Views/Shared/Helper" -Force | Out-Null
+New-Item -ItemType Directory -Path "src/Presentation/Views/Layout" -Force | Out-Null
+New-Item -ItemType Directory -Path "src/Presentation/Views/Pages" -Force | Out-Null
+New-Item -ItemType Directory -Path "src/Presentation/Views/Shared/Components" -Force | Out-Null
+New-Item -ItemType Directory -Path "src/Presentation/Views/Shared/Helper" -Force | Out-Null
 New-Item -ItemType Directory -Path "src/Infrastructure/WebApi/Options" -Force | Out-Null
 New-Item -ItemType Directory -Path "src/Domain/Interfaces/Auth" -Force | Out-Null
 New-Item -ItemType Directory -Path "src/Infrastructure/WebApi/Auth" -Force | Out-Null
 New-Item -ItemType Directory -Path "src/Domain/ValueObjects/Auth" -Force | Out-Null
-New-Item -ItemType Directory -Path "src/Web/Views/Shared/Auth" -Force | Out-Null
+New-Item -ItemType Directory -Path "src/Presentation/Views/Shared/Auth" -Force | Out-Null
 New-Item -ItemType Directory -Path "src/Infrastructure/ViewModels/Auth" -Force | Out-Null
 New-Item -ItemType Directory -Path "src/Infrastructure/ViewModels/Base" -Force | Out-Null
 New-Item -ItemType Directory -Path "src/Domain/Shared/Errors" -Force | Out-Null
@@ -229,13 +215,15 @@ New-Item -ItemType Directory -Path "src/Infrastructure/WebApi/Handlers" -Force |
 New-Item -ItemType Directory -Path "src/Infrastructure/ViewModels/Options" -Force | Out-Null
 
 Write-Host "Adding projects to solution..." -ForegroundColor Yellow
-Get-ChildItem -Path "src", "tests" -Recurse -Filter *.csproj | ForEach-Object {
-    Write-Host "  Adding $($_.FullName)..." -ForegroundColor Gray
-    dotnet sln add $_.FullName
-    if ($LASTEXITCODE -ne 0) {
-        Write-Warning "Failed to add $($_.FullName) to solution"
-    }
-}
+dotnet sln add src/Presentation/Client
+dotnet sln add src/Domain
+dotnet sln add src/Infrastructure/ViewModels
+dotnet sln add src/Application/Abstractions
+dotnet sln add src/Infrastructure/WebApi
+dotnet sln add src/Presentation/IoC
+dotnet sln add src/Application/Validators
+dotnet sln add src/Presentation/Views
+dotnet sln add tests/UnitTests
 
 Write-Host "Adding project references..." -ForegroundColor Yellow
 dotnet add src/Infrastructure/ViewModels reference src/Domain
@@ -245,30 +233,35 @@ dotnet add src/Application/Validators reference src/Application/Abstractions
 dotnet add src/Infrastructure/ViewModels reference src/Application/Abstractions
 dotnet add src/Infrastructure/WebApi reference src/Domain
 dotnet add src/Infrastructure/WebApi reference src/Application/Abstractions
-dotnet add src/Web/IoC reference src/Infrastructure/ViewModels
-dotnet add src/Web/IoC reference src/Application/Abstractions
-dotnet add src/Web/IoC reference src/Domain
-dotnet add src/Web/IoC reference src/Infrastructure/WebApi
-dotnet add src/Web/IoC reference src/Application/Validators
-dotnet add src/Web/IoC reference src/Web/Views
-dotnet add src/Web/Views reference src/Infrastructure/ViewModels
-dotnet add src/Web/Client reference src/Web/IoC
-dotnet add src/Web/Client reference src/Web/Views
-dotnet add src/Web/Views reference src/Domain
+dotnet add src/Presentation/IoC reference src/Infrastructure/ViewModels
+dotnet add src/Presentation/IoC reference src/Application/Abstractions
+dotnet add src/Presentation/IoC reference src/Domain
+dotnet add src/Presentation/IoC reference src/Infrastructure/WebApi
+dotnet add src/Presentation/IoC reference src/Application/Validators
+dotnet add src/Presentation/IoC reference src/Presentation/Views
+dotnet add src/Presentation/Views reference src/Infrastructure/ViewModels
+dotnet add src/Presentation/Client reference src/Presentation/IoC
+dotnet add src/Presentation/Client reference src/Presentation/Views
+dotnet add src/Presentation/Views reference src/Domain
 dotnet add tests/UnitTests reference src/Domain
 dotnet add tests/UnitTests reference src/Infrastructure/ViewModels
 dotnet add tests/UnitTests reference src/Application/Validators
 
 Write-Host "Adding NuGet packages..." -ForegroundColor Yellow
+dotnet add src/Infrastructure/ViewModels package DependencyInjection.ReflectionExtensions
 dotnet add src/Infrastructure/ViewModels package FluentValidation
-
+dotnet add src/Application/Abstractions package Microsoft.Extensions.DependencyInjection.Abstractions
+dotnet add src/Application/Abstractions package DependencyInjection.ReflectionExtensions
+dotnet add src/Application/Validators package DependencyInjection.ReflectionExtensions
 dotnet add src/Application/Validators package FluentValidation
-dotnet add src/Web/IoC package FluentValidation
-dotnet add src/Web/IoC package Microsoft.Extensions.Configuration.Abstractions
-dotnet add src/Web/IoC package Microsoft.Extensions.Http
-dotnet add src/Web/Views package Microsoft.AspNetCore.Components.Authorization
-dotnet add src/Web/Views package LeaderAnalytics.LeaderPivot.Blazor
-dotnet add src/Web/Client package LeaderAnalytics.LeaderPivot.Blazor
+dotnet add src/Infrastructure/WebApi package DependencyInjection.ReflectionExtensions
+dotnet add src/Presentation/IoC package DependencyInjection.ReflectionExtensions
+dotnet add src/Presentation/IoC package FluentValidation
+dotnet add src/Presentation/IoC package Microsoft.Extensions.Configuration.Abstractions
+dotnet add src/Presentation/IoC package Microsoft.Extensions.Http
+dotnet add src/Presentation/Views package Microsoft.AspNetCore.Components.Authorization
+dotnet add src/Presentation/Views package LeaderAnalytics.LeaderPivot.Blazor
+dotnet add src/Presentation/Client package LeaderAnalytics.LeaderPivot.Blazor
 dotnet add src/Infrastructure/WebApi package Microsoft.JSInterop
 dotnet add tests/UnitTests package FluentAssertions
 
@@ -514,7 +507,7 @@ namespace $ProjectName.IoC
         }
     }
 }
-"@ | Set-Content "src/Web/IoC/DependencyContainer.cs"
+"@ | Set-Content "src/Presentation/IoC/DependencyContainer.cs"
 
 # WebApi Options
 # ApiOptions class in Adapters/WebApi
@@ -570,7 +563,7 @@ global using $ProjectName.WebApi.Options;
 global using $ProjectName.Validators;
 global using $ProjectName.Entities.Interfaces.Auth;
 global using $ProjectName.Views.Shared.Auth;
-"@ | Set-Content "src/Web/IoC/GlobalUsings.cs"
+"@ | Set-Content "src/Presentation/IoC/GlobalUsings.cs"
 
 # Client GlobalUsings
 @"
@@ -581,7 +574,7 @@ global using Microsoft.AspNetCore.Components.Web;
 global using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 global using Microsoft.Extensions.DependencyInjection;
 
-"@ | Set-Content "src/Web/Client/GlobalUsings.cs"
+"@ | Set-Content "src/Presentation/Client/GlobalUsings.cs"
 
 # Tests GlobalUsings
 @"
@@ -600,7 +593,7 @@ string apiBaseUrl = builder.Configuration["ApiOptions:BaseUrl"] ?? builder.HostE
 builder.Services.AddIoC(builder.Configuration, apiBaseUrl);
 
 await builder.Build().RunAsync();
-"@ | Set-Content "src/Web/Client/Program.cs"
+"@ | Set-Content "src/Presentation/Client/Program.cs"
 
 # Client appsettings.json
 @"
@@ -609,9 +602,9 @@ await builder.Build().RunAsync();
     "BaseUrl": "https://localhost:5001"
   }
 }
-"@ | Set-Content "src/Web/Client/wwwroot/appsettings.json"
+"@ | Set-Content "src/Presentation/Client/wwwroot/appsettings.json"
 
-Remove-Item "src/Web/Client/App.razor" -Force -ErrorAction SilentlyContinue
+Remove-Item "src/Presentation/Client/App.razor" -Force -ErrorAction SilentlyContinue
 
 # Index.razor lives in the Views assembly so the Router (AppAssembly = typeof(App).Assembly) can discover it.
 @"
@@ -653,7 +646,7 @@ Remove-Item "src/Web/Client/App.razor" -Force -ErrorAction SilentlyContinue
     </div>
 </div>
 
-"@ | Set-Content "src/Web/Views/Pages/Index.razor"
+"@ | Set-Content "src/Presentation/Views/Pages/Index.razor"
 
 # Index.razor.cs code-behind
 @"
@@ -663,7 +656,7 @@ namespace $ProjectName.Views.Pages;
 public partial class Index : ComponentBase
 {
 }
-"@ | Set-Content "src/Web/Views/Pages/Index.razor.cs"
+"@ | Set-Content "src/Presentation/Views/Pages/Index.razor.cs"
 
 # LoginRequest in Adapters/ViewModels/Auth
 @"
@@ -1398,7 +1391,7 @@ namespace $ProjectName.ViewModels.Auth
         </div>
     </div>
 </div>
-"@ | Set-Content "src/Web/Views/Pages/Login.razor"
+"@ | Set-Content "src/Presentation/Views/Pages/Login.razor"
 
 # Login.razor.cs code-behind
 @"
@@ -1423,7 +1416,7 @@ public partial class Login : ComponentBase
         IsLoginPasswordVisible = !IsLoginPasswordVisible;
     }
 }
-"@ | Set-Content "src/Web/Views/Pages/Login.razor.cs"
+"@ | Set-Content "src/Presentation/Views/Pages/Login.razor.cs"
 
 # Register.razor in Views/Pages
 @"
@@ -1549,7 +1542,7 @@ public partial class Login : ComponentBase
         </div>
     </div>
 </div>
-"@ | Set-Content "src/Web/Views/Pages/Register.razor"
+"@ | Set-Content "src/Presentation/Views/Pages/Register.razor"
 
 # Register.razor.cs code-behind
 @"
@@ -1609,24 +1602,28 @@ public partial class Register : ComponentBase
         IsConfirmPasswordVisible = !IsConfirmPasswordVisible;
     }
 }
-"@ | Set-Content "src/Web/Views/Pages/Register.razor.cs"
+"@ | Set-Content "src/Presentation/Views/Pages/Register.razor.cs"
 
 # Client _Imports.razor update
 @"
 @using Microsoft.AspNetCore.Components.Web
-"@ | Set-Content "src/Web/Client/_Imports.razor"
+"@ | Set-Content "src/Presentation/Client/_Imports.razor"
 
 # Client index.html update
-$content = Get-Content "src/Web/Client/wwwroot/index.html" -Raw
+$content = Get-Content "src/Presentation/Client/wwwroot/index.html" -Raw
+# Remover referencia rota a Bootstrap local (la carpeta lib/bootstrap se elimina en la línea 184)
+$content = $content -replace '<link href="lib/bootstrap/css/bootstrap.min.css" rel="stylesheet" />', ''
+# Reemplazar el link a styles.css por Bootstrap CDN + Bootstrap Icons + LeaderPivot
 $content = $content -replace "<link href=`"$ProjectName.Web.styles.css`" rel=`"stylesheet`" />", @"
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
 <link href="_content/LeaderAnalytics.LeaderPivot.Blazor/leader-pivot.css" rel="stylesheet" />
 "@
 
-$content | Set-Content "src/Web/Client/wwwroot/index.html"
+$content | Set-Content "src/Presentation/Client/wwwroot/index.html"
 
 # Replace default app.css with a Bootstrap-only version.
-$appCssPath = "src/Web/Client/wwwroot/css/app.css"
+$appCssPath = "src/Presentation/Client/wwwroot/css/app.css"
 @"
 html, body {
     font-family: 'Segoe UI', sans-serif;
@@ -1724,7 +1721,7 @@ code {
 @using $ProjectName.Views.Shared.Auth
 @using LeaderAnalytics.LeaderPivot.Blazor
 
-"@ | Set-Content "src/Web/Views/_Imports.razor"
+"@ | Set-Content "src/Presentation/Views/_Imports.razor"
 
 # Views GlobalUsings.cs
 @"
@@ -1744,7 +1741,7 @@ global using System.Globalization;
 global using System.Security.Claims;
 global using System.Text;
 global using System.Text.Json;
-"@ | Set-Content "src/Web/Views/GlobalUsings.cs"
+"@ | Set-Content "src/Presentation/Views/GlobalUsings.cs"
 
 # App.razor in Views root
 @"
@@ -1779,7 +1776,7 @@ global using System.Text.Json;
     </Router>
 </CascadingAuthenticationState>
 
-"@ | Set-Content "src/Web/Views/App.razor"
+"@ | Set-Content "src/Presentation/Views/App.razor"
 
 # RedirectToLogin.razor in Views/Shared/Auth
 @"
@@ -1791,7 +1788,7 @@ global using System.Text.Json;
         Navigation.NavigateTo("/login", forceLoad: false);
     }
 }
-"@ | Set-Content "src/Web/Views/Shared/Auth/RedirectToLogin.razor"
+"@ | Set-Content "src/Presentation/Views/Shared/Auth/RedirectToLogin.razor"
 
 # JwtAuthenticationStateProvider in Views/Shared/Auth
 @"
@@ -1837,12 +1834,12 @@ namespace $ProjectName.Views.Shared.Auth
         }
     }
 }
-"@ | Set-Content "src/Web/Views/Shared/Auth/JwtAuthenticationStateProvider.cs"
+"@ | Set-Content "src/Presentation/Views/Shared/Auth/JwtAuthenticationStateProvider.cs"
 
 # NotFound.razor in Views/Pages
 @"
 <p>Sorry, there's nothing at this address.</p>
-"@ | Set-Content "src/Web/Views/Pages/NotFound.razor"
+"@ | Set-Content "src/Presentation/Views/Pages/NotFound.razor"
 
 # MainLayout.razor in Views/Layout
 @"
@@ -1901,7 +1898,7 @@ namespace $ProjectName.Views.Shared.Auth
          @onclick="NavMenuState.CloseOpen">
     </div>
 }
-"@ | Set-Content "src/Web/Views/Layout/MainLayout.razor"
+"@ | Set-Content "src/Presentation/Views/Layout/MainLayout.razor"
 
 # MainLayout.razor.cs code-behind
 @"
@@ -1924,7 +1921,7 @@ public partial class MainLayout : LayoutComponentBase, IDisposable
         NavMenuState.Changed -= OnNavMenuStateChanged;
     }
 }
-"@ | Set-Content "src/Web/Views/Layout/MainLayout.razor.cs"
+"@ | Set-Content "src/Presentation/Views/Layout/MainLayout.razor.cs"
 
 # NavMenu.razor in Views/Layout
 @"
@@ -1972,7 +1969,7 @@ public partial class MainLayout : LayoutComponentBase, IDisposable
     </div>
 </nav>
 
-"@ | Set-Content "src/Web/Views/Layout/NavMenu.razor"
+"@ | Set-Content "src/Presentation/Views/Layout/NavMenu.razor"
 
 # NavMenu.razor.cs code-behind
 @"
@@ -2011,7 +2008,7 @@ public partial class NavMenu : ComponentBase, IDisposable
         NavMenuState.Changed -= OnStateChanged;
     }
 }
-"@ | Set-Content "src/Web/Views/Layout/NavMenu.razor.cs"
+"@ | Set-Content "src/Presentation/Views/Layout/NavMenu.razor.cs"
 
 # NavMenuStateService
 @"
@@ -2062,7 +2059,7 @@ public class NavMenuStateService
         Changed?.Invoke(this, EventArgs.Empty);
     }
 }
-"@ | Set-Content "src/Web/Views/Layout/NavMenuStateService.cs"
+"@ | Set-Content "src/Presentation/Views/Layout/NavMenuStateService.cs"
 
 # TopBar.razor
 @"
@@ -2141,7 +2138,7 @@ public class NavMenuStateService
     </div>
 </header>
 
-"@ | Set-Content "src/Web/Views/Layout/TopBar.razor"
+"@ | Set-Content "src/Presentation/Views/Layout/TopBar.razor"
 
 # TopBar.razor.cs
 @"
@@ -2215,10 +2212,10 @@ public partial class TopBar : ComponentBase, IDisposable
         IsUserMenuOpen = false;
     }
 }
-"@ | Set-Content "src/Web/Views/Layout/TopBar.razor.cs"
+"@ | Set-Content "src/Presentation/Views/Layout/TopBar.razor.cs"
 
 # NavMenu.razor.css (no custom CSS — using Bootstrap utility classes in NavMenu.razor and MainLayout.razor)
-"" | Set-Content "src/Web/Views/Layout/NavMenu.razor.css"
+"" | Set-Content "src/Presentation/Views/Layout/NavMenu.razor.css"
 
 # TopBar.razor.css
 @"
@@ -2230,15 +2227,15 @@ public partial class TopBar : ComponentBase, IDisposable
 .topbar .btn-link:focus {
     color: rgba(0, 0, 0, 0.7) !important;
 }
-"@ | Set-Content "src/Web/Views/Layout/TopBar.razor.css"
+"@ | Set-Content "src/Presentation/Views/Layout/TopBar.razor.css"
 
 # MainLayout.razor.css
 @"
 /* Empty: layout uses Bootstrap utility classes. Keep file if you need component-scoped overrides later. */
-"@ | Set-Content "src/Web/Views/Layout/MainLayout.razor.css"
+"@ | Set-Content "src/Presentation/Views/Layout/MainLayout.razor.css"
 
 # Login.razor.css (no custom CSS — using Bootstrap utility classes in Login.razor)
-"" | Set-Content "src/Web/Views/Pages/Login.razor.css"
+"" | Set-Content "src/Presentation/Views/Pages/Login.razor.css"
 
 # ListComponent.razor.css (scoped styles for table/mobile behavior)
 @"
@@ -2249,7 +2246,7 @@ public partial class TopBar : ComponentBase, IDisposable
 .table-scroll table {
     min-width: 640px;
 }
-"@ | Set-Content "src/Web/Views/Shared/Components/ListComponent.razor.css"
+"@ | Set-Content "src/Presentation/Views/Shared/Components/ListComponent.razor.css"
 
 # PaginationComponent.razor in Views/Shared/Components
 @"
@@ -2311,7 +2308,7 @@ public partial class TopBar : ComponentBase, IDisposable
         </div>
     </div>
 </div>
-"@ | Set-Content "src/Web/Views/Shared/Components/PaginationComponent.razor"
+"@ | Set-Content "src/Presentation/Views/Shared/Components/PaginationComponent.razor"
 
 # PaginationComponent.razor.cs code-behind
 @"
@@ -2345,7 +2342,7 @@ public partial class PaginationComponent
     private async Task NextPage() => await OnPageChanged.InvokeAsync(CurrentPage + 1);
     private async Task LastPage() => await OnPageChanged.InvokeAsync(TotalPages);
 }
-"@ | Set-Content "src/Web/Views/Shared/Components/PaginationComponent.razor.cs"
+"@ | Set-Content "src/Presentation/Views/Shared/Components/PaginationComponent.razor.cs"
 
 # ListComponent.razor in Views/Shared/Components
 @"
@@ -2432,7 +2429,7 @@ else
         }
     </div>
 }
-"@ | Set-Content "src/Web/Views/Shared/Components/ListComponent.razor"
+"@ | Set-Content "src/Presentation/Views/Shared/Components/ListComponent.razor"
 
 # ListComponent.razor.cs code-behind
 @"
@@ -2460,7 +2457,7 @@ public partial class ListComponent<TItem>
     private bool IsTableMode => TableHeader != null && TableRow != null;
     private bool HasMobileView => MobileItem != null;
 }
-"@ | Set-Content "src/Web/Views/Shared/Components/ListComponent.razor.cs"
+"@ | Set-Content "src/Presentation/Views/Shared/Components/ListComponent.razor.cs"
 
 # SearchSelect.razor in Views/Shared/Components
 @"
@@ -2510,7 +2507,7 @@ public partial class ListComponent<TItem>
         </ul>
     }
 </div>
-"@ | Set-Content "src/Web/Views/Shared/Components/SearchSelect.razor"
+"@ | Set-Content "src/Presentation/Views/Shared/Components/SearchSelect.razor"
 
 # SearchSelect.razor.cs code-behind
 @"
@@ -2583,7 +2580,7 @@ public partial class SearchSelect<TItem> : IDisposable
         SearchCts?.Dispose();
     }
 }
-"@ | Set-Content "src/Web/Views/Shared/Components/SearchSelect.razor.cs"
+"@ | Set-Content "src/Presentation/Views/Shared/Components/SearchSelect.razor.cs"
 
 # NumberConverter in Views/Shared/Helper
 @"
@@ -2612,7 +2609,7 @@ public static class NumberConverter
                 decimal.TryParse(capturedValue, NumberStyles.Number, CultureInfo.CurrentCulture, out decimalValue);
     }
 }
-"@ | Set-Content "src/Web/Views/Shared/Helper/NumberConverter.cs"
+"@ | Set-Content "src/Presentation/Views/Shared/Helper/NumberConverter.cs"
 
 # InputDecimal.razor in Views/Shared/Components
 @"
@@ -2628,7 +2625,7 @@ public static class NumberConverter
        readonly="@ReadOnly"
        disabled="@Disabled"
        @attributes="AdditionalAttributes" />
-"@ | Set-Content "src/Web/Views/Shared/Components/InputDecimal.razor"
+"@ | Set-Content "src/Presentation/Views/Shared/Components/InputDecimal.razor"
 
 # InputDecimal.razor.cs code-behind
 @"
@@ -2722,7 +2719,7 @@ public partial class InputDecimal
         return classes.Contains("text-start") || classes.Contains("text-center") || classes.Contains("text-end");
     }
 }
-"@ | Set-Content "src/Web/Views/Shared/Components/InputDecimal.razor.cs"
+"@ | Set-Content "src/Presentation/Views/Shared/Components/InputDecimal.razor.cs"
 
 # PivotComponent.razor in Views/Shared/Components
 @"
@@ -2903,7 +2900,7 @@ public partial class InputDecimal
         Agrega al menos una dimensión en <strong>Filas</strong> y una en <strong>Columnas</strong> para ver la tabla pivote.
     </div>
 }
-"@ | Set-Content "src/Web/Views/Shared/Components/PivotComponent.razor"
+"@ | Set-Content "src/Presentation/Views/Shared/Components/PivotComponent.razor"
 
 # PivotComponent.razor.cs code-behind
 @"
@@ -3151,7 +3148,7 @@ public partial class PivotComponent<T> where T : class
         }
     }
 }
-"@ | Set-Content "src/Web/Views/Shared/Components/PivotComponent.razor.cs"
+"@ | Set-Content "src/Presentation/Views/Shared/Components/PivotComponent.razor.cs"
 
 # PivotBuilder.cs in Views/Shared/Components
 @"
@@ -3404,7 +3401,7 @@ public partial class PivotBuilder<T>
             .Where(p => types.Contains(p.PropertyType) && !_excludedMeasures.Contains(p.Name));
     }
 }
-"@ | Set-Content "src/Web/Views/Shared/Components/PivotBuilder.cs"
+"@ | Set-Content "src/Presentation/Views/Shared/Components/PivotBuilder.cs"
 
 Write-Host "Creating CI/CD files..." -ForegroundColor Yellow
 
@@ -3416,23 +3413,23 @@ ARG Configuration=Release
 WORKDIR /src
 
 # Copy project files
-COPY src/Web/Client/$ProjectName.Web.csproj src/Web/Client/
+COPY src/Presentation/Client/$ProjectName.Web.csproj src/Presentation/Client/
 COPY src/Domain/$ProjectName.Entities.csproj src/Domain/
 COPY src/Application/Abstractions/$ProjectName.Abstractions.csproj src/Application/Abstractions/
 COPY src/Infrastructure/ViewModels/$ProjectName.ViewModels.csproj src/Infrastructure/ViewModels/
 COPY src/Infrastructure/WebApi/$ProjectName.WebApi.csproj src/Infrastructure/WebApi/
-COPY src/Web/IoC/$ProjectName.IoC.csproj src/Web/IoC/
+COPY src/Presentation/IoC/$ProjectName.IoC.csproj src/Presentation/IoC/
 COPY src/Application/Validators/$ProjectName.Validators.csproj src/Application/Validators/
-COPY src/Web/Views/$ProjectName.Views.csproj src/Web/Views/
+COPY src/Presentation/Views/$ProjectName.Views.csproj src/Presentation/Views/
 
 # Restore dependencies
-RUN dotnet restore src/Web/Client/$ProjectName.Web.csproj
+RUN dotnet restore src/Presentation/Client/$ProjectName.Web.csproj
 
 # Copy all source code
 COPY . .
 
 # Publish project
-WORKDIR /src/src/Web/Client
+WORKDIR /src/src/Presentation/Client
 RUN dotnet publish $ProjectName.Web.csproj -c `$Configuration -o /app/publish
 
 # Final stage (Nginx)
@@ -3443,15 +3440,15 @@ WORKDIR /usr/share/nginx/html
 COPY --from=build /app/publish/wwwroot .
 
 # Copy custom nginx configuration
-COPY src/Web/Client/nginx.conf /etc/nginx/nginx.conf
+COPY src/Presentation/Client/nginx.conf /etc/nginx/nginx.conf
 
 EXPOSE 80
 
 # Helper commands:
-# docker build -f src/Web/Client/Dockerfile -t $($ProjectName.ToLower())-web:latest .
+# docker build -f src/Presentation/Client/Dockerfile -t $($ProjectName.ToLower())-web:latest .
 # docker container rm -f $($ProjectName.ToLower())-web
 # docker run -d --name $($ProjectName.ToLower())-web -p $DockerPort1`:80 $($ProjectName.ToLower())-web:latest
-"@ | Set-Content "src/Web/Client/Dockerfile"
+"@ | Set-Content "src/Presentation/Client/Dockerfile"
 
 # nginx.conf
 @'
@@ -3467,7 +3464,7 @@ http {
         }
     }
 }
-'@ | Set-Content "src/Web/Client/nginx.conf"
+'@ | Set-Content "src/Presentation/Client/nginx.conf"
 
 # azure-pipelines.yml
 @'
@@ -3489,16 +3486,16 @@ steps:
         runOptions: inline
         inline: |
             cd /var/www/__PROJECT_DIR__/__PROJECT_NAME__
-            chmod +x src/Web/Client/deploy.sh
-            ./src/Web/Client/deploy.sh
+            chmod +x src/Presentation/Client/deploy.sh
+            ./src/Presentation/Client/deploy.sh
         failOnStdErr: false
-'@ | Set-Content "src/Web/Client/azure-pipelines.yml"
+'@ | Set-Content "src/Presentation/Client/azure-pipelines.yml"
 
 $projectDirName = "web-$($ProjectName.ToLower())"
 $projectSlug = $ProjectName.ToLower().Replace('.', '-').Replace('_', '-')
-$azurePipelinesContent = Get-Content -Raw "src/Web/Client/azure-pipelines.yml"
+$azurePipelinesContent = Get-Content -Raw "src/Presentation/Client/azure-pipelines.yml"
 $azurePipelinesContent = $azurePipelinesContent.Replace("__PROJECT_DIR__", $projectDirName).Replace("__PROJECT_NAME__", $ProjectName)
-$azurePipelinesContent | Set-Content "src/Web/Client/azure-pipelines.yml"
+$azurePipelinesContent | Set-Content "src/Presentation/Client/azure-pipelines.yml"
 
 # deploy.sh
 @'
@@ -3533,7 +3530,7 @@ fi
 
 # 2. Build de imagen
 echo "Construyendo imagen Docker..."
-docker build -f src/Web/Client/Dockerfile -t $IMAGE_NAME .
+docker build -f src/Presentation/Client/Dockerfile -t $IMAGE_NAME .
 
 # 3. Detener y eliminar contenedores existentes
 echo "Eliminando contenedores previos..."
@@ -3549,11 +3546,11 @@ docker run -d -p __DOCKER_PORT_4__:80 --name web-__PROJECT_SLUG__4 $IMAGE_NAME
 echo "====================================="
 echo "Deploy finalizado correctamente"
 echo "====================================="
-'@ | Set-Content "src/Web/Client/deploy.sh"
+'@ | Set-Content "src/Presentation/Client/deploy.sh"
 
-$deployScriptContent = Get-Content -Raw "src/Web/Client/deploy.sh"
+$deployScriptContent = Get-Content -Raw "src/Presentation/Client/deploy.sh"
 $deployScriptContent = $deployScriptContent.Replace("__PROJECT_DIR__", $projectDirName).Replace("__PROJECT_NAME__", $ProjectName).Replace("__PROJECT_SLUG__", $projectSlug).Replace("__DOCKER_PORT_1__", "$DockerPort1").Replace("__DOCKER_PORT_2__", "$DockerPort2").Replace("__DOCKER_PORT_3__", "$DockerPort3").Replace("__DOCKER_PORT_4__", "$DockerPort4")
-$deployScriptContent | Set-Content "src/Web/Client/deploy.sh"
+$deployScriptContent | Set-Content "src/Presentation/Client/deploy.sh"
 
 # =========================
 # CLEAN ARCHITECTURE DOC (Tío Bob)
@@ -3565,12 +3562,18 @@ New-Item -ItemType Directory -Path "documentation" -Force | Out-Null
 
 # Guía de arquitectura — Blazor WebAssembly
 
-Esta plantilla sigue **Clean Architecture** (Robert C. Martin,
-"Uncle Bob").
+Esta plantilla combina dos ideas: **Clean Architecture** (Robert C. Martin,
+"Uncle Bob") y **Vertical Slice Architecture** (Jimmy Bogard).
 
 - **Clean Architecture** organiza el código en capas concéntricas para que
   el dominio y la lógica de aplicación no dependan de frameworks, UI,
   HTTP o base de datos.
+- **Vertical Slice Architecture** organiza el código por **features**
+  (casos de uso) en lugar de por tipo de archivo. Cada feature agrupa
+  todo lo necesario: modelos, reglas, validaciones, servicios, UI y tests.
+
+> **Regla mnemotécnica:** primero capas (Clean), después rebanadas
+> verticales (Vertical Slice).
 
 ---
 
@@ -3583,11 +3586,12 @@ Sin una guía, los proyectos Blazor suelen terminar con:
 - Carpetas enormes de `Services`, `Models`, `Pages`, etc., desconectadas.
 - Cambios pequeños que tocan muchos archivos en muchas carpetas.
 
-Clean Architecture evita eso:
+La combinación de Clean + Vertical Slice evita eso:
 
-- Cada capa mantiene su responsabilidad sin filtrar detalles técnicos.
-- Las dependencias apuntan hacia el dominio.
-- Puedes añadir, modificar o borrar un caso de uso sin tocar los demás.
+- Cada feature es un **corte vertical** que contiene todo lo suyo.
+- Dentro de cada feature, las dependencias apuntan hacia el dominio
+  (Clean Architecture).
+- Puedes añadir, modificar o borrar una feature sin tocar las demás.
 
 ---
 
@@ -3767,6 +3771,86 @@ La plantilla usa el proveedor de estado de autenticación nativo de Blazor:
 
 ---
 
+## 4. Organización por features (Vertical Slice)
+
+Además de las capas, el código se organiza por **features**. Cada feature
+es un caso de uso completo que agrupa todos sus archivos.
+
+No hay una carpeta `Features` a nivel raíz. En su lugar, cada feature usa
+subcarpetas con el mismo nombre dentro de cada capa.
+
+### Ejemplo: Login
+
+```
+src
+├── Domain
+│   ├── ValueObjects/Auth/
+│   │   └── UserSessionInfo.cs
+│   └── Interfaces/Auth/
+│       ├── IAuthGateway.cs
+│       └── IJwtTokenGateway.cs
+├── Application
+│   └── Validators/Auth/
+│       └── LoginValidator.cs
+├── Infrastructure
+│   ├── ViewModels/Auth/
+│   │   ├── LoginRequest.cs
+│   │   ├── LoginViewModel.cs
+│   │   └── ILoginViewModel.cs
+│   └── WebApi/Auth/
+│       ├── AuthGateway.cs
+│       └── JwtTokenGateway.cs
+└── Presentation
+    └── Views/
+        ├── Pages/
+        │   ├── Login.razor
+        │   ├── Login.razor.cs
+        │   ├── Register.razor
+        │   └── Register.razor.cs
+        └── Shared/Auth/
+            ├── JwtAuthenticationStateProvider.cs
+            └── RedirectToLogin.razor
+
+tests/UnitTests/Auth
+├── LoginViewModelTests.cs
+└── LoginValidatorTests.cs
+```
+
+### Ejemplo: CreateOrder (feature típica de negocio)
+
+```
+FEATURE: CreateOrder
+────────────────────
+
+src
+├── Domain
+│   ├── Entities/Orders/
+│   │   └── Order.cs
+│   └── Interfaces/Orders/
+│       └── IOrderGateway.cs
+├── Application
+│   └── Validators/Orders/
+│       └── CreateOrderValidator.cs
+├── Infrastructure
+│   ├── ViewModels/Orders/
+│   │   ├── CreateOrderRequest.cs
+│   │   ├── CreateOrderViewModel.cs
+│   │   └── ICreateOrderViewModel.cs
+│   └── WebApi/Orders/
+│       └── OrderGateway.cs
+└── Presentation
+    └── Views/Pages/Orders/
+        └── CreateOrder.razor
+
+tests/UnitTests/Orders/CreateOrder
+├── CreateOrderViewModelTests.cs
+└── CreateOrderValidatorTests.cs
+```
+
+**Regla de oro:** si necesitas buscar por toda la solución para encontrar
+los archivos de una feature, la organización está mal.
+
+---
 
 ## 5. Estructura de carpetas de esta plantilla
 
@@ -3789,7 +3873,7 @@ La plantilla usa el proveedor de estado de autenticación nativo de Blazor:
       /ViewModels                      Presenters (orquestan casos de uso)
       /WebApi                          Gateway HTTP hacia la API remota
         /Options
-    /Web                               Frameworks & Drivers
+    /Presentation                      Frameworks & Drivers
       /Client                          Blazor WebAssembly host
         /Properties
         /wwwroot
@@ -3866,6 +3950,43 @@ Reglas prácticas:
 
 ---
 
+## 7. ¿Cómo añadir una nueva feature?
+
+Sigue estos pasos para mantener el orden de capas y Vertical Slice:
+
+1. **Entities:** define entidades, value objects e interfaces de puertos.
+   - `Entities/Interfaces/{Feature}/I{Feature}Gateway.cs`
+   - `Entities/Entities/{Feature}/{Entity}.cs`
+
+2. **Adapters (ViewModels):** crea el ViewModel y el Validator.
+   - Hereda de `Adapters/ViewModels/Base/ViewModelBase.cs` si necesitas
+     `INotifyPropertyChanged`, manejo de errores o paginación.
+   - `Adapters/ViewModels/{Feature}/{Action}ViewModel.cs`
+   - `Adapters/ViewModels/{Feature}/{Action}Request.cs`
+   - `UseCases/Validators/{Feature}/{Action}Validator.cs`
+
+3. **Adapters (WebApi):** implementa el puerto.
+   - `Adapters/WebApi/{Feature}/{Feature}Gateway.cs`
+   - Si el gateway necesita un `DelegatingHandler` propio (por ejemplo,
+     un header de correlación o reintentos por feature), regístralo en
+     `Adapters/WebApi/Handlers/` y adjúntalo al `HttpClient` en
+     `Program.cs` o en `DependencyContainer`.
+
+4. **Frameworks:** crea el componente Razor.
+   - `Frameworks/Views/Pages/{Feature}/{Action}.razor`
+   - `Frameworks/Views/Pages/{Feature}/{Action}.razor.cs`
+
+5. **IoC:** registra la implementación si la inyección automática no la
+   encuentra (`Frameworks/IoC/DependencyContainer.cs`).
+
+6. **Tests:** prueba el ViewModel y el Validator sin levantar Blazor ni
+   `HttpClient`.
+
+> **Tip:** si una feature es muy pequeña (como Auth), puedes agruparla
+> en una sola carpeta por capa (`Auth/`) en lugar de crear una carpeta
+> por acción.
+
+---
 
 ## 8. Antipatrones a evitar
 
@@ -3881,20 +4002,21 @@ Reglas prácticas:
 
 ---
 
-## 9. Beneficios de Clean Architecture
+## 9. Beneficios de esta combinación
 
-- **Cambios localizados:** cada caso de uso vive en su capa; modificarlo no afecta a otras capas.
-- **Testabilidad:** Entities, Validators y ViewModels se prueban sin Blazor ni HTTP.
+- **Cambios localizados:** una feature vive junta; tocarla no rompe otras.
+- **Testabilidad:** Entities, Validators y ViewModels se prueban sin Blazor.
 - **Sustituibilidad:** cambiar REST por gRPC, Bootstrap por MudBlazor o
   WebAssembly por MAUI es un cambio en una capa externa.
 - **Escalabilidad cognitiva:** un desarrollador solo necesita entender la
-  capa que está tocando.
+  feature que está tocando.
 
 ---
 
 ## 10. Lecturas recomendadas
 
 - Robert C. Martin — *Clean Architecture* (2017).
+- Jimmy Bogard — *Vertical Slice Architecture*.
 - Alistair Cockburn — *Hexagonal Architecture* (Ports & Adapters).
 - Jeffrey Palermo — *Onion Architecture*.
 - Vaughn Vernon — *Implementing Domain-Driven Design*.
@@ -4180,12 +4302,13 @@ Write-Host "Writing documentation/README.md..." -ForegroundColor Yellow
 $readme = @'
 # $ProjectName
 
-Aplicación Blazor WebAssembly con Clean Architecture.
+Aplicación Blazor WebAssembly con Clean Architecture y Vertical Slice Architecture.
 
 ## Arquitectura
 
 Este proyecto combina:
 - **Clean Architecture**: Capas concéntricas donde el dominio es el centro
+- **Vertical Slice Architecture**: Código organizado por features (casos de uso)
 
 Para más detalles, consulta [architecture-guide.md](architecture-guide.md).
 
@@ -4196,7 +4319,7 @@ src/
 ├── Domain/                     # Reglas de negocio de empresa (capa central)
 ├── Application/                # Reglas de aplicación (Abstractions, Validators)
 ├── Infrastructure/             # ViewModels (presenters) y gateway HTTP (WebApi)
-└── Web/                        # Client (Blazor WASM), Views (Razor), IoC
+└── Presentation/               # Client (Blazor WASM), Views (Razor), IoC
 ```
 
 ## Configuración
@@ -4209,7 +4332,7 @@ Edita los archivos `appsettings.json` para configurar:
 ## Ejecutar
 
 ```bash
-dotnet run --project src/Web/Client
+dotnet run --project src/Presentation/Client
 ```
 
 La aplicación estará disponible en http://localhost:$HttpPort
@@ -4429,12 +4552,12 @@ Write-Host "Solution created successfully!" -ForegroundColor Green
 Set-Location ..
 
 Write-Host "`nProject Structure:" -ForegroundColor White
-Write-Host "  src/Web/Client/        ($ProjectName.Web - Blazor Web Assembly)"            -ForegroundColor Gray
+Write-Host "  src/Presentation/Client/        ($ProjectName.Web - Blazor Web Assembly)"            -ForegroundColor Gray
 Write-Host "  src/Domain/                 ($ProjectName.Entities - Entities, Interfaces)"      -ForegroundColor Gray
 Write-Host "  src/Infrastructure/ViewModels/      ($ProjectName.ViewModels - Presenters, Use Cases)"   -ForegroundColor Gray
 Write-Host "  src/Application/Validators/      ($ProjectName.Validators - FluentValidation)"        -ForegroundColor Gray
 Write-Host "  src/Infrastructure/WebApi/          ($ProjectName.WebApi - External Services, HTTP)"     -ForegroundColor Gray
-Write-Host "  src/Web/Views/         ($ProjectName.Views - Razor Components, Layouts)"    -ForegroundColor Gray
-Write-Host "  src/Web/IoC/           ($ProjectName.IoC - Dependency Injection)"           -ForegroundColor Gray
+Write-Host "  src/Presentation/Views/         ($ProjectName.Views - Razor Components, Layouts)"    -ForegroundColor Gray
+Write-Host "  src/Presentation/IoC/           ($ProjectName.IoC - Dependency Injection)"           -ForegroundColor Gray
 Write-Host ""
 Write-Host "Powered by David Vazquez Palestino" -ForegroundColor DarkGray
